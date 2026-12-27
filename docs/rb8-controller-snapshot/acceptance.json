@@ -1,14 +1,14 @@
 {
   "schema_version": 2,
   "granularity": "per_channel_model",
-  "accepted_at": "2026-12-27T02:52:38.720916+08:00",
+  "accepted_at": "2026-12-27T11:33:32+08:00",
   "authorized_by": [
     "pt70u",
     "pt125u",
     "pt127u"
   ],
   "test_rb8": {
-    "passed": 8,
+    "passed": 9,
     "failed": 0
   },
   "test_weight_sql": {
@@ -18,7 +18,7 @@
     "abilities": 102,
     "cases_passed": 10
   },
-  "manifest_sha256": "1c9083c7d29a227fc94299ee3877d39a10d6ee5ba70927f3126a63fb50a98a9c",
+  "manifest_sha256": "e740eebfc4feadaa637a7c6f1f5c4dbbf843d33a9711af52e4d56ea2309fb748",
   "authorization_file": "/workspace/ops/channel-weight-only/authorization/20261227-0250+0800-live102-fiberstate55432-drop26-per-model-ability-keys.json",
   "authorization_sha256": "e71ea40e9a6c44ee1e5f9cfc565cd6b40216d7c01ebfdfac837317922ec23f50",
   "gpt_soft_cap_update": {
@@ -49,5 +49,18 @@
     "production_write": false,
     "preflight": "preflight_ok",
     "note": "Removed disabled #26 from controller scope only. Channel status not changed by this bot. 12h observation before any re-enable."
+  },
+  "daily_review_20261227": {
+    "at": "2026-12-27T11:33:32+08:00",
+    "old_manifest_sha256": "1c9083c7d29a227fc94299ee3877d39a10d6ee5ba70927f3126a63fb50a98a9c",
+    "new_manifest_sha256": "e740eebfc4feadaa637a7c6f1f5c4dbbf843d33a9711af52e4d56ea2309fb748",
+    "production_write": false,
+    "preflight": "preflight_ok",
+    "changes": [
+      "type=5 error classification: HTTP 404 -> channel; Invalid prompt / Request payload is too large / Unsupported request content or tool choice / Request blocked / The audio input is too long / Bad Request -> client",
+      "type=2 ct=0 stream_error_class: ended without a confirmed result / request could not be completed -> channel; Request blocked / audio too long / Invalid prompt / payload too large / unsupported request content -> client",
+      "metrics_per_ability: exclude r['class'] == 'client' from upstream_empty",
+      "independent-review.json: emit fault_summary (faults, fault_den, fault_rate, recent_faults, client, unknown)"
+    ]
   }
 }

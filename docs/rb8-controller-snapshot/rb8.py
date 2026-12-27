@@ -185,6 +185,7 @@ WITH raw AS (
    OR content ILIKE '%Stream read interrupted%' OR content ILIKE '%Response interrupted%'
    OR content ILIKE '%An error occurred while processing your request%'
    OR content ILIKE '%model_not_found%' OR content ILIKE '%is not available for this group%'
+   OR content ILIKE '%Model service returned HTTP 404%'
    OR content ILIKE '%model_capacity_exhausted%' OR content ILIKE '%Billing service%'
    OR content ILIKE '%connection reset by peer%'
    OR (content ILIKE '%unsupported_value%' AND content ILIKE '%is not supported with the%')
@@ -203,6 +204,9 @@ WITH raw AS (
    OR content ILIKE '%Invalid parameters.%' OR content ILIKE '%No tool call found for function call output%'
    OR content ILIKE '%unsupported image format%' OR content ILIKE '%Invalid `signature` in `thinking` block%'
    OR content ILIKE '%does not support reasoning effort%' OR content ILIKE '%does not support this model; version%'
+   OR content ILIKE '%Invalid prompt:%' OR content ILIKE '%Request payload is too large%'
+   OR content ILIKE '%Unsupported request content or tool choice%' OR content ILIKE '%Request blocked.%'
+   OR content ILIKE '%The audio input is too long%' OR content ILIKE '%：Bad Request%'
    OR content ~ 'status_code=4[0-9][0-9]'
  ) THEN 'client'
  WHEN type=5 THEN 'unknown' ELSE NULL END error_class
@@ -214,8 +218,8 @@ WITH raw AS (
  CASE WHEN (oj->>'frt_version')='2' AND (oj->>'frt') ~ '^[0-9]+(\.[0-9]+)?$' THEN (oj->>'frt')::float/1000.0 END ttft,
  oj->'stream_status'->>'end_reason' end_reason,
  CASE WHEN type=2 AND ct=0 AND (oj->'stream_status'->>'status')='error' AND coalesce(oj->'stream_status'->>'end_reason','') NOT IN ('client_gone','client_cancel','cancelled','canceled') THEN
-  CASE WHEN coalesce(oj->'stream_status'->>'end_error','') ~* '(currently busy|server is busy|service is busy|overloaded|timed out|concurrency limit exceeded|too many pending requests|rate limit exceeded|temporarily limited|temporarily unavailable|access failed|upstream request failed|upstream http/2 stream failed|upstream response stream|upstream stream interrupted|response interrupted|upstream authentication failed|upstream access forbidden|model connection interrupted|stream read interrupted|an error occurred while processing your request|connection reset by peer)' THEN 'channel'
-  WHEN coalesce(oj->'stream_status'->>'end_error','') ~* '(client_gone|client connection closed|cancel|exceeds the context window|requires call_id|unknown parameter:|unsupported parameter:|invalid value:|invalid request parameters|flagged for possible cybersecurity risk|model safety restriction|please check the request parameters|invalid parameters\.|no tool call found for function call output|unsupported image format|does not support reasoning effort)' THEN 'client'
+  CASE WHEN coalesce(oj->'stream_status'->>'end_error','') ~* '(currently busy|server is busy|service is busy|overloaded|timed out|concurrency limit exceeded|too many pending requests|rate limit exceeded|temporarily limited|temporarily unavailable|access failed|upstream request failed|upstream http/2 stream failed|upstream response stream|upstream stream interrupted|response interrupted|upstream authentication failed|upstream access forbidden|model connection interrupted|stream read interrupted|an error occurred while processing your request|connection reset by peer|request could not be completed|ended without a confirmed result)' THEN 'channel'
+  WHEN coalesce(oj->'stream_status'->>'end_error','') ~* '(client_gone|client connection closed|cancel|exceeds the context window|requires call_id|unknown parameter:|unsupported parameter:|invalid value:|invalid request parameters|flagged for possible cybersecurity risk|model safety restriction|please check the request parameters|invalid parameters\.|no tool call found for function call output|unsupported image format|does not support reasoning effort|request blocked\.|the audio input is too long|invalid prompt:|request payload is too large|unsupported request content or tool choice)' THEN 'client'
   ELSE 'unknown' END
  ELSE NULL END stream_error_class,
  (oj->>'content_timing_measured') IN ('true','t') timing_measured,
@@ -321,7 +325,7 @@ def metrics_per_ability(rows, cutoff, abilities):
         upstream_empty = sum(
             1 for r in rr
             if r['type'] == 2 and r['ct'] == 0 and r['pt'] > 0
-            and not is_client_disconnect(r) and not r.get('toolish')
+            and not is_client_disconnect(r) and not r.get('toolish') and r['class'] != 'client'
         )
         recent = [r for r in rr if r['created_at'] >= cutoff - 600]
         faults = classes['channel_fault'] + classes['explicit_empty']
@@ -720,6 +724,14 @@ def independent_per_model(ms, rows, current_abilities, policy, cutoff):
                 },
                 'blackhole_triggered': is_blackhole,
                 'high_fault_triggered': is_high_fault,
+                'fault_summary': {
+                    'faults': m['faults'],
+                    'fault_den': m['fault_den'],
+                    'fault_rate': round(m['fault_rate'], 4) if m['fault_rate'] is not None else None,
+                    'recent_faults': m['recent_faults'],
+                    'client': m['classes']['client'],
+                    'unknown': m['classes']['unknown'],
+                },
                 'final_target': target[k],
                 'reasons': reasons,
             }
