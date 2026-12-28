@@ -188,6 +188,10 @@ WITH raw AS (
    OR content ILIKE '%Model service returned HTTP 404%'
    OR content ILIKE '%model_capacity_exhausted%' OR content ILIKE '%Billing service%'
    OR content ILIKE '%connection reset by peer%'
+   OR (content ILIKE '%stream error:%' AND content ILIKE '%INTERNAL_ERROR%')
+   OR content ILIKE '%The response stream ended unexpectedly%'
+   OR content ILIKE '%reached their codex usage limit%'
+   OR content ILIKE '%等待首个输出超时%'
    OR (content ILIKE '%unsupported_value%' AND content ILIKE '%is not supported with the%')
    OR content ~ 'status_code=(408|429|5[0-9][0-9])'
  ) THEN 'channel'
@@ -207,6 +211,12 @@ WITH raw AS (
    OR content ILIKE '%Invalid prompt:%' OR content ILIKE '%Request payload is too large%'
    OR content ILIKE '%Unsupported request content or tool choice%' OR content ILIKE '%Request blocked.%'
    OR content ILIKE '%The audio input is too long%' OR content ILIKE '%：Bad Request%'
+   OR content ILIKE '%each thinking block must contain thinking%'
+   OR content ILIKE '%prompt is too long:%'
+   OR content ILIKE '%array_above_max_length%'
+   OR content ILIKE '%Encrypted context cannot be read%'
+   OR content ILIKE '%Invalid JSON Schema in output format%'
+   OR content ILIKE '%does not support assistant message prefill%'
    OR content ~ 'status_code=4[0-9][0-9]'
  ) THEN 'client'
  WHEN type=5 THEN 'unknown' ELSE NULL END error_class
@@ -218,8 +228,8 @@ WITH raw AS (
  CASE WHEN (oj->>'frt_version')='2' AND (oj->>'frt') ~ '^[0-9]+(\.[0-9]+)?$' THEN (oj->>'frt')::float/1000.0 END ttft,
  oj->'stream_status'->>'end_reason' end_reason,
  CASE WHEN type=2 AND ct=0 AND (oj->'stream_status'->>'status')='error' AND coalesce(oj->'stream_status'->>'end_reason','') NOT IN ('client_gone','client_cancel','cancelled','canceled') THEN
-  CASE WHEN coalesce(oj->'stream_status'->>'end_error','') ~* '(currently busy|server is busy|service is busy|overloaded|timed out|concurrency limit exceeded|too many pending requests|rate limit exceeded|temporarily limited|temporarily unavailable|access failed|upstream request failed|upstream http/2 stream failed|upstream response stream|upstream stream interrupted|response interrupted|upstream authentication failed|upstream access forbidden|model connection interrupted|stream read interrupted|an error occurred while processing your request|connection reset by peer|request could not be completed|ended without a confirmed result)' THEN 'channel'
-  WHEN coalesce(oj->'stream_status'->>'end_error','') ~* '(client_gone|client connection closed|cancel|exceeds the context window|requires call_id|unknown parameter:|unsupported parameter:|invalid value:|invalid request parameters|flagged for possible cybersecurity risk|model safety restriction|please check the request parameters|invalid parameters\.|no tool call found for function call output|unsupported image format|does not support reasoning effort|request blocked\.|the audio input is too long|invalid prompt:|request payload is too large|unsupported request content or tool choice)' THEN 'client'
+  CASE WHEN coalesce(oj->'stream_status'->>'end_error','') ~* '(currently busy|server is busy|service is busy|overloaded|timed out|concurrency limit exceeded|too many pending requests|rate limit exceeded|temporarily limited|temporarily unavailable|access failed|upstream request failed|upstream http/2 stream failed|upstream response stream|upstream stream interrupted|response interrupted|upstream authentication failed|upstream access forbidden|model connection interrupted|stream read interrupted|an error occurred while processing your request|connection reset by peer|request could not be completed|ended without a confirmed result|the response stream ended unexpectedly|reached their codex usage limit|等待首个输出超时|stream error:.*internal_error)' THEN 'channel'
+  WHEN coalesce(oj->'stream_status'->>'end_error','') ~* '(client_gone|client connection closed|cancel|exceeds the context window|requires call_id|unknown parameter:|unsupported parameter:|invalid value:|invalid request parameters|flagged for possible cybersecurity risk|model safety restriction|please check the request parameters|invalid parameters\.|no tool call found for function call output|unsupported image format|does not support reasoning effort|request blocked\.|the audio input is too long|invalid prompt:|request payload is too large|unsupported request content or tool choice|each thinking block must contain thinking|prompt is too long:|array_above_max_length|encrypted context cannot be read|invalid json schema in output format|does not support assistant message prefill)' THEN 'client'
   ELSE 'unknown' END
  ELSE NULL END stream_error_class,
  (oj->>'content_timing_measured') IN ('true','t') timing_measured,

@@ -1,14 +1,14 @@
 {
   "schema_version": 2,
   "granularity": "per_channel_model",
-  "accepted_at": "2026-12-27T11:33:32+08:00",
+  "accepted_at": "2026-12-28T11:34:00+08:00",
   "authorized_by": [
     "pt70u",
     "pt125u",
     "pt127u"
   ],
   "test_rb8": {
-    "passed": 9,
+    "passed": 10,
     "failed": 0
   },
   "test_weight_sql": {
@@ -18,7 +18,7 @@
     "abilities": 102,
     "cases_passed": 10
   },
-  "manifest_sha256": "e740eebfc4feadaa637a7c6f1f5c4dbbf843d33a9711af52e4d56ea2309fb748",
+  "manifest_sha256": "b0dae555823fd58c237aaddf9724e64ae1502f9200475b7a32db1a5c44c6962a",
   "authorization_file": "/workspace/ops/channel-weight-only/authorization/20261227-0250+0800-live102-fiberstate55432-drop26-per-model-ability-keys.json",
   "authorization_sha256": "e71ea40e9a6c44ee1e5f9cfc565cd6b40216d7c01ebfdfac837317922ec23f50",
   "gpt_soft_cap_update": {
@@ -61,6 +61,29 @@
       "type=2 ct=0 stream_error_class: ended without a confirmed result / request could not be completed -> channel; Request blocked / audio too long / Invalid prompt / payload too large / unsupported request content -> client",
       "metrics_per_ability: exclude r['class'] == 'client' from upstream_empty",
       "independent-review.json: emit fault_summary (faults, fault_den, fault_rate, recent_faults, client, unknown)"
+    ]
+  },
+  "daily_review_20261228": {
+    "at": "2026-12-28T11:34:00+08:00",
+    "old_manifest_sha256": "e740eebfc4feadaa637a7c6f1f5c4dbbf843d33a9711af52e4d56ea2309fb748",
+    "new_manifest_sha256": "b0dae555823fd58c237aaddf9724e64ae1502f9200475b7a32db1a5c44c6962a",
+    "production_write": false,
+    "verify_install": "ok",
+    "preflight": {
+      "run_dir": "/workspace/ops/channel-weight-only/runs/rb8-20261228-113400+0800",
+      "readonly_export_ok": true,
+      "row_count": 4089,
+      "stage": "prewrite_guard",
+      "failure_category": "scope_cardinality_drift",
+      "expected_scope": "12 channels / 102 abilities",
+      "observed_scope": "10 channels / 92 abilities",
+      "production_write_attempted": false,
+      "uncertain_latch_set": false
+    },
+    "changes": [
+      "type=5 error classification: stream error INTERNAL_ERROR / The response stream ended unexpectedly / reached their codex usage limit / 等待首个输出超时 -> channel; each thinking block must contain thinking / prompt is too long / array_above_max_length / Encrypted context cannot be read / Invalid JSON Schema in output format / does not support assistant message prefill -> client",
+      "type=2 ct=0 stream_error_class: the response stream ended unexpectedly / reached their codex usage limit / 等待首个输出超时 / stream error:.*internal_error -> channel; matching client patterns -> client",
+      "test_rb8.py: add test_20261228_h2_internal_error_stream_ended_usage_limit_and_client_rules (10/10 passed)"
     ]
   }
 }

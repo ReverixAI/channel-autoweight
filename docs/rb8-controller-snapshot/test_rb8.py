@@ -248,5 +248,66 @@ class TestPerModelRB8(unittest.TestCase):
         self.assertEqual(fs2['faults'], 0)
 
 
+    def test_20261228_h2_internal_error_stream_ended_usage_limit_and_client_rules(self):
+        sql = rb8.export_sql()
+        for pat in [
+            "content ILIKE '%stream error:%' AND content ILIKE '%INTERNAL_ERROR%'",
+            "content ILIKE '%The response stream ended unexpectedly%'",
+            "content ILIKE '%reached their codex usage limit%'",
+            "content ILIKE '%等待首个输出超时%'",
+            "content ILIKE '%each thinking block must contain thinking%'",
+            "content ILIKE '%prompt is too long:%'",
+            "content ILIKE '%array_above_max_length%'",
+            "content ILIKE '%Encrypted context cannot be read%'",
+            "content ILIKE '%Invalid JSON Schema in output format%'",
+            "content ILIKE '%does not support assistant message prefill%'",
+            "the response stream ended unexpectedly",
+            "reached their codex usage limit",
+            "等待首个输出超时",
+            "stream error:.*internal_error",
+            "each thinking block must contain thinking",
+            "prompt is too long:",
+            "array_above_max_length",
+            "encrypted context cannot be read",
+            "invalid json schema in output format",
+            "does not support assistant message prefill",
+        ]:
+            self.assertIn(pat, sql)
+
+        cutoff = 6000
+        abilities = [
+            {'channel_id': 114, 'group': 'default', 'model': 'claude-opus-5-6', 'enabled': True, 'weight': 15, 'priority': 7},
+            {'channel_id': 116, 'group': 'default', 'model': 'gpt-6.3-astra', 'enabled': True, 'weight': 40, 'priority': 10},
+            {'channel_id': 2, 'group': 'default', 'model': 'gpt-6.3-astra', 'enabled': True, 'weight': 46, 'priority': 10},
+        ]
+        rows = rb8.dedup([
+            # #114 client malformed thinking block (type=5 -> client) must NOT fault
+            make_row(114, 'claude-opus-5-6', ct=100, pt=50, use_time=3.0, rid='ok114', created_at=5800),
+            make_row(114, 'claude-opus-5-6', ct=0, pt=0, use_time=1.0, rtype=5, rid='c114', created_at=5900, err_class='client'),
+            # #116 upstream codex usage limit / stream ended unexpectedly (type=2 ct=0 -> channel) must trigger fault cap30
+            make_row(116, 'gpt-6.3-astra', ct=100, pt=50, use_time=4.0, rid='ok116', created_at=5800),
+            make_row(116, 'gpt-6.3-astra', ct=0, pt=0, use_time=6.0, rtype=2, rid='u116a', created_at=5910, end_reason='eof', stream_error_class='channel', chunks=0),
+            make_row(116, 'gpt-6.3-astra', ct=0, pt=0, use_time=5.0, rtype=2, rid='u116b', created_at=5920, end_reason='handler_stop', stream_error_class='channel', chunks=0),
+            # #2 healthy peer
+            make_row(2, 'gpt-6.3-astra', ct=100, pt=50, use_time=4.0, rid='ok2', created_at=5800),
+        ])
+        ms, _ = rb8.metrics_per_ability(rows, cutoff, abilities)
+        m114 = ms[(114, 'default', 'claude-opus-5-6')]
+        self.assertEqual(m114['classes']['client'], 1)
+        self.assertEqual(m114['faults'], 0)
+        self.assertEqual(m114['upstream_empty'], 0)
+
+        m116 = ms[(116, 'default', 'gpt-6.3-astra')]
+        self.assertEqual(m116['classes']['channel_fault'], 2)
+        self.assertEqual(m116['recent_faults'], 2)
+
+        policy = make_policy()
+        cur = {w.ability_key(a): a['weight'] for a in abilities}
+        target, review, _ = rb8.independent_per_model(ms, rows, cur, policy, cutoff)
+        self.assertIn('channel-fault protection cap30 & no-increase', review['116|default|gpt-6.3-astra']['reasons'])
+        self.assertEqual(target[(116, 'default', 'gpt-6.3-astra')], 30)
+        self.assertEqual(review['114|default|claude-opus-5-6']['fault_summary']['faults'], 0)
+        self.assertEqual(review['114|default|claude-opus-5-6']['fault_summary']['client'], 1)
+
 if __name__ == '__main__':
     unittest.main(verbosity=2)
