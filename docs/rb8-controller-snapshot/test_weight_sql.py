@@ -36,8 +36,8 @@ try:
     w.EXPECTED_SYSTEM_IDENTIFIER_MD5 = hashlib.md5(test_sid.encode('utf-8')).hexdigest()
 
     b = json.loads(w.BASE.read_text())
-    assert len(b['channels']) == 13
-    assert len(b['abilities']) == 110
+    assert len(b['channels']) == 12
+    assert len(b['abilities']) == 104
 
     query('CREATE TABLE channels(id integer PRIMARY KEY,name text,status integer,weight bigint,priority integer,"group" text,models text); '
           'CREATE TABLE abilities("group" text,model text,channel_id integer,enabled boolean,weight bigint,priority integer,PRIMARY KEY("group",model,channel_id));')
@@ -121,7 +121,7 @@ try:
         else:
             raise AssertionError(f'case {case} was not rejected')
 
-    print(json.dumps({'ok': True, 'production_access': False, 'channels': 13, 'abilities': 110, 'cases_passed': 10}))
+    print(json.dumps({'ok': True, 'production_access': False, 'channels': 12, 'abilities': 104, 'cases_passed': 10}))
 finally:
     subprocess.run([str(PG / 'pg_ctl'), '-D', str(root / 'data'), '-m', 'immediate', 'stop'], capture_output=True)
     subprocess.run(['rm', '-rf', str(root)], check=False)

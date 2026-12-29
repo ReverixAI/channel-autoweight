@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "granularity": "per_channel_model",
-  "accepted_at": "2026-12-29T11:33:25+08:00",
+  "accepted_at": "2026-12-30T00:15:00+08:00",
   "authorized_by": [
     "pt70u",
     "pt125u",
@@ -15,13 +15,13 @@
   "test_weight_sql": {
     "ok": true,
     "production_access": false,
-    "channels": 13,
-    "abilities": 110,
+    "channels": 12,
+    "abilities": 104,
     "cases_passed": 10
   },
-  "manifest_sha256": "ee2ce58b09d9dda9f598f8994c2239c6735216dc33c1a04b00c80b5fb9061557",
-  "authorization_file": "/workspace/ops/channel-weight-only/authorization/20261229-0950+0800-live110-fiberstate55432-per-model-ability-keys.json",
-  "authorization_sha256": "ff9d4841b3f5bc86e003f20431731545b37c4a2960869b00be965ef5c7ea21b7",
+  "manifest_sha256": "677aeb05af24714fdac7f7fb8d2b1aab59843d12092b620e227eba4aaf88c324",
+  "authorization_file": "/workspace/ops/channel-weight-only/authorization/20261230-0008+0800-live104-fiberstate55432-drop108-per-model-ability-keys.json",
+  "authorization_sha256": "f2e893641e69a6c3cac6ff6db4895f828312b56dea1824dce0194f05812a2de0",
   "gpt_soft_cap_update": {
     "authorized_by": "pt126u",
     "at": "2026-12-26T23:52:00+08:00",
@@ -157,5 +157,62 @@
       "type=2 ct=0 stream_error_class: upstream produced no response / upstream failed -> channel; matching 6 client patterns -> client (reducing 24h stream_error unknown 60->4 and type=5 unknown 16->9)",
       "test_rb8.py: add test_20261229_upstream_failed_no_response_and_audio_encrypted_client_rules (11/11 passed)"
     ]
+  },
+  "drop108_disabled_20261230": {
+    "authorized_by": "Groove 2026-12-30 00:08 CST (reply t135s1199)",
+    "at": "2026-12-30T00:08:00+08:00",
+    "channel": {
+      "id": 108,
+      "name": "[BL]-GPT-0.10",
+      "status": 2,
+      "abilities_enabled": 0,
+      "abilities_total": 6
+    },
+    "previous_scope": {
+      "channels": 13,
+      "abilities": 110
+    },
+    "scope": {
+      "channels": 12,
+      "abilities": 104
+    },
+    "gpt": {
+      "channels": [
+        2,
+        23,
+        26,
+        73,
+        110,
+        113,
+        116
+      ],
+      "abilities": 40
+    },
+    "cc": {
+      "channels": [
+        67,
+        68,
+        72,
+        106,
+        114
+      ],
+      "abilities": 64
+    },
+    "removed_channels": [
+      108
+    ],
+    "production_write_by_sync": false,
+    "backup": "/workspace/ops/rb8-v2-20261125/pre-sync-live-20261230-0008",
+    "preflight": {
+      "run_dir": "/workspace/ops/channel-weight-only/runs/rb8-20261230-001103+0800",
+      "state": "verified",
+      "mode": "check-only",
+      "applied": false,
+      "managed_channels": 12,
+      "managed_abilities": 104,
+      "simulated_ability_changes": 13,
+      "production_write_attempted": false
+    },
+    "note": "The 2026-12-29 23:58 round stopped at the prewrite guard because #108 was disabled. Groove chose to keep #108 disabled and sync scope to live. Controller scope and STATE snapshot synced to live enabled default-group GPT/CC excluding #108. Channel status not changed by this bot."
   }
 }

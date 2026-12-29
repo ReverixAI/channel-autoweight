@@ -14,9 +14,9 @@
     "pt135u"
   ],
   "main_sha": "main-per-model-20261226",
-  "authorization_file": "/workspace/ops/channel-weight-only/authorization/20261229-0950+0800-live110-fiberstate55432-per-model-ability-keys.json",
-  "expected_channels": 13,
-  "expected_abilities": 110,
+  "authorization_file": "/workspace/ops/channel-weight-only/authorization/20261230-0008+0800-live104-fiberstate55432-drop108-per-model-ability-keys.json",
+  "expected_channels": 12,
+  "expected_abilities": 104,
   "ids": [
     2,
     23,
@@ -26,7 +26,6 @@
     72,
     73,
     106,
-    108,
     110,
     113,
     114,
@@ -38,7 +37,6 @@
       23,
       26,
       73,
-      108,
       110,
       113,
       116
@@ -159,5 +157,10 @@
     "authorized_by": "pt135u",
     "authorized_at": "2026-12-29T09:50:00+08:00",
     "note": "Groove 2026-12-29 09:50 CST asked why the 90-minute auto-weight stopped and ordered an immediate start. Scope resynced to the live enabled default-group GPT/CC channels: 13 channels / 110 abilities. Added #26 [KRL]-GPT-0.15 (re-enabled), #108 [BL]-GPT-0.10, #110 [MDKJ]-GPT-0.12, and #73 gpt-6.3-astra. Dropped removed #115 and #117, #116 gpt-6.2-sol/gpt-6.3-astra, and #72 claude-haiku-4-5. abilities.weight only; channel status unchanged. GPT/CC regular cap 50; #26 cap20 entry stays enabled=false; #78 cap0 unchanged."
+  },
+  "drop108_disabled_20261230": {
+    "authorized_by": "Groove 2026-12-30 00:08 CST (reply t135s1199)",
+    "authorized_at": "2026-12-30T00:08:00+08:00",
+    "note": "Groove 2026-12-30 00:08 CST: keep #108 [BL]-GPT-0.10 disabled, sync the auto-weight scope to the live state and resume weighting immediately. #108 (status 2, all 6 default abilities disabled) removed from controller scope only: 12 channels / 104 abilities. The sync does not write production and does not change channel status. abilities.weight only; GPT/CC regular cap 50; #26 cap20 entry stays enabled=false; #78 cap0 unchanged."
   }
 }

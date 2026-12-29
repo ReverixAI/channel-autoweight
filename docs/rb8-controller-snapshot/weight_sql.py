@@ -5,10 +5,10 @@ import argparse, copy, hashlib, json, os
 from pathlib import Path
 
 EXPECTED_SYSTEM_IDENTIFIER_MD5 = 'bcf38f1c4aef855d8bc72dc8a5adb144'
-GPT_IDS = [2, 23, 26, 73, 108, 110, 113, 116]
+GPT_IDS = [2, 23, 26, 73, 110, 113, 116]
 CC_IDS = [67, 68, 72, 106, 114]
 IDS = sorted(GPT_IDS + CC_IDS)
-BASE = Path('/workspace/ops/channel-weight-only/authorization/20261229-0950+0800-live110-fiberstate55432-per-model-ability-keys.json')
+BASE = Path('/workspace/ops/channel-weight-only/authorization/20261230-0008+0800-live104-fiberstate55432-drop108-per-model-ability-keys.json')
 IDS_SQL = ','.join(str(i) for i in IDS)
 
 QUERY = f"""SELECT jsonb_build_object(
