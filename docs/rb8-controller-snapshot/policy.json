@@ -10,35 +10,38 @@
     "pt80u",
     "pt119u",
     "pt125u",
-    "pt127u"
+    "pt127u",
+    "pt135u"
   ],
   "main_sha": "main-per-model-20261226",
-  "authorization_file": "/workspace/ops/channel-weight-only/authorization/20261227-0250+0800-live102-fiberstate55432-drop26-per-model-ability-keys.json",
-  "expected_channels": 12,
-  "expected_abilities": 102,
+  "authorization_file": "/workspace/ops/channel-weight-only/authorization/20261229-0950+0800-live110-fiberstate55432-per-model-ability-keys.json",
+  "expected_channels": 13,
+  "expected_abilities": 110,
   "ids": [
     2,
     23,
+    26,
     67,
     68,
     72,
     73,
     106,
+    108,
+    110,
     113,
     114,
-    115,
-    116,
-    117
+    116
   ],
   "profiles": {
     "GPT": [
       2,
       23,
+      26,
       73,
+      108,
+      110,
       113,
-      115,
-      116,
-      117
+      116
     ],
     "CC": [
       67,
@@ -151,5 +154,10 @@
     "authorized_by": "pt127u",
     "authorized_at": "2026-12-27T02:49:00+08:00",
     "note": "Groove 2026-12-27 02:49 CST: #26 [KRL]-GPT-0.15 failed and was disabled by Groove; remove it from automatic weight scope. Re-enable only after a 12h observation if healthy. This change does not write production and does not change channel status."
+  },
+  "resync_live_20261229": {
+    "authorized_by": "pt135u",
+    "authorized_at": "2026-12-29T09:50:00+08:00",
+    "note": "Groove 2026-12-29 09:50 CST asked why the 90-minute auto-weight stopped and ordered an immediate start. Scope resynced to the live enabled default-group GPT/CC channels: 13 channels / 110 abilities. Added #26 [KRL]-GPT-0.15 (re-enabled), #108 [BL]-GPT-0.10, #110 [MDKJ]-GPT-0.12, and #73 gpt-6.3-astra. Dropped removed #115 and #117, #116 gpt-6.2-sol/gpt-6.3-astra, and #72 claude-haiku-4-5. abilities.weight only; channel status unchanged. GPT/CC regular cap 50; #26 cap20 entry stays enabled=false; #78 cap0 unchanged."
   }
 }

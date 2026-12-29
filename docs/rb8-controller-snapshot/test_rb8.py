@@ -209,7 +209,7 @@ class TestPerModelRB8(unittest.TestCase):
 
         abilities = [
             {'channel_id': 2, 'group': 'default', 'model': 'gpt-6.3-astra', 'enabled': True, 'weight': 40, 'priority': 10},
-            {'channel_id': 117, 'group': 'default', 'model': 'gpt-6.3-astra', 'enabled': True, 'weight': 30, 'priority': 10},
+            {'channel_id': 26, 'group': 'default', 'model': 'gpt-6.3-astra', 'enabled': True, 'weight': 30, 'priority': 10},
         ]
         cutoff = 5000
         rows = rb8.dedup([
@@ -217,9 +217,9 @@ class TestPerModelRB8(unittest.TestCase):
             make_row(2, 'gpt-6.3-astra', ct=0, pt=150, use_time=4.0, rtype=2, rid='cb1',
                      created_at=4900, end_reason='handler_stop', stream_error_class='client', chunks=0),
             # Upstream incomplete zero-ct stream row must classify as channel_fault
-            make_row(117, 'gpt-6.3-astra', ct=0, pt=0, use_time=9.0, rtype=2, rid='uf1',
+            make_row(26, 'gpt-6.3-astra', ct=0, pt=0, use_time=9.0, rtype=2, rid='uf1',
                      created_at=4950, end_reason='handler_stop', stream_error_class='channel', chunks=0),
-            make_row(117, 'gpt-6.3-astra', ct=0, pt=0, use_time=8.0, rtype=2, rid='uf2',
+            make_row(26, 'gpt-6.3-astra', ct=0, pt=0, use_time=8.0, rtype=2, rid='uf2',
                      created_at=4960, end_reason='eof', stream_error_class='channel', chunks=0),
         ])
         ms, _ = rb8.metrics_per_ability(rows, cutoff, abilities)
@@ -228,20 +228,20 @@ class TestPerModelRB8(unittest.TestCase):
         self.assertEqual(m2['upstream_empty'], 0)
         self.assertEqual(m2['faults'], 0)
 
-        m117 = ms[(117, 'default', 'gpt-6.3-astra')]
-        self.assertEqual(m117['classes']['channel_fault'], 2)
-        self.assertEqual(m117['faults'], 2)
-        self.assertEqual(m117['recent_faults'], 2)
+        m26 = ms[(26, 'default', 'gpt-6.3-astra')]
+        self.assertEqual(m26['classes']['channel_fault'], 2)
+        self.assertEqual(m26['faults'], 2)
+        self.assertEqual(m26['recent_faults'], 2)
 
         policy = make_policy()
         cur = {w.ability_key(a): a['weight'] for a in abilities}
         target, review, _ = rb8.independent_per_model(ms, rows, cur, policy, cutoff)
-        fs117 = review['117|default|gpt-6.3-astra']['fault_summary']
+        fs117 = review['26|default|gpt-6.3-astra']['fault_summary']
         self.assertEqual(fs117['faults'], 2)
         self.assertEqual(fs117['recent_faults'], 2)
         self.assertEqual(fs117['client'], 0)
-        self.assertIn('channel-fault protection cap30 & no-increase', review['117|default|gpt-6.3-astra']['reasons'])
-        self.assertEqual(target[(117, 'default', 'gpt-6.3-astra')], 30)
+        self.assertIn('channel-fault protection cap30 & no-increase', review['26|default|gpt-6.3-astra']['reasons'])
+        self.assertEqual(target[(26, 'default', 'gpt-6.3-astra')], 30)
 
         fs2 = review['2|default|gpt-6.3-astra']['fault_summary']
         self.assertEqual(fs2['client'], 1)

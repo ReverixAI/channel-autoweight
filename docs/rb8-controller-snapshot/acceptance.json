@@ -1,11 +1,12 @@
 {
   "schema_version": 2,
   "granularity": "per_channel_model",
-  "accepted_at": "2026-12-28T11:34:00+08:00",
+  "accepted_at": "2026-12-29T09:52:12+08:00",
   "authorized_by": [
     "pt70u",
     "pt125u",
-    "pt127u"
+    "pt127u",
+    "pt135u"
   ],
   "test_rb8": {
     "passed": 10,
@@ -14,13 +15,13 @@
   "test_weight_sql": {
     "ok": true,
     "production_access": false,
-    "channels": 12,
-    "abilities": 102,
+    "channels": 13,
+    "abilities": 110,
     "cases_passed": 10
   },
-  "manifest_sha256": "b0dae555823fd58c237aaddf9724e64ae1502f9200475b7a32db1a5c44c6962a",
-  "authorization_file": "/workspace/ops/channel-weight-only/authorization/20261227-0250+0800-live102-fiberstate55432-drop26-per-model-ability-keys.json",
-  "authorization_sha256": "e71ea40e9a6c44ee1e5f9cfc565cd6b40216d7c01ebfdfac837317922ec23f50",
+  "manifest_sha256": "8389970a83c665d5afb76b70d0e550ee08f7ed246b94cb936332bc533b7d51b5",
+  "authorization_file": "/workspace/ops/channel-weight-only/authorization/20261229-0950+0800-live110-fiberstate55432-per-model-ability-keys.json",
+  "authorization_sha256": "ff9d4841b3f5bc86e003f20431731545b37c4a2960869b00be965ef5c7ea21b7",
   "gpt_soft_cap_update": {
     "authorized_by": "pt126u",
     "at": "2026-12-26T23:52:00+08:00",
@@ -85,5 +86,52 @@
       "type=2 ct=0 stream_error_class: the response stream ended unexpectedly / reached their codex usage limit / 等待首个输出超时 / stream error:.*internal_error -> channel; matching client patterns -> client",
       "test_rb8.py: add test_20261228_h2_internal_error_stream_ended_usage_limit_and_client_rules (10/10 passed)"
     ]
+  },
+  "resync_live_20261229": {
+    "authorized_by": "pt135u",
+    "at": "2026-12-29T09:50:00+08:00",
+    "previous_scope": {
+      "channels": 12,
+      "abilities": 102
+    },
+    "scope": {
+      "channels": 13,
+      "abilities": 110
+    },
+    "gpt": {
+      "channels": [
+        2,
+        23,
+        26,
+        73,
+        108,
+        110,
+        113,
+        116
+      ],
+      "abilities": 46
+    },
+    "cc": {
+      "channels": [
+        67,
+        68,
+        72,
+        106,
+        114
+      ],
+      "abilities": 64
+    },
+    "added_channels": [
+      26,
+      108,
+      110
+    ],
+    "removed_channels": [
+      115,
+      117
+    ],
+    "production_write_by_sync": false,
+    "backup": "/workspace/ops/rb8-v2-20261125/pre-sync-live-20261229-0950",
+    "note": "Groove ordered the 90-minute auto-weight to start immediately. Controller scope and STATE snapshot synced to live enabled default-group GPT/CC channels. #26 cap20 remains enabled=false so it is not applied; #78 cap0 unchanged. Test fixture channel 117 replaced by 26 because #117 no longer exists."
   }
 }
