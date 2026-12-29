@@ -309,5 +309,71 @@ class TestPerModelRB8(unittest.TestCase):
         self.assertEqual(review['114|default|claude-opus-5-6']['fault_summary']['faults'], 0)
         self.assertEqual(review['114|default|claude-opus-5-6']['fault_summary']['client'], 1)
 
+    def test_20261229_upstream_failed_no_response_and_audio_encrypted_client_rules(self):
+        sql = rb8.export_sql()
+        for pat in [
+            "content ILIKE '%Request could not be completed%'",
+            "content ILIKE '%ended without a confirmed result%'",
+            "content ILIKE '%upstream produced no response%'",
+            "content ILIKE '%upstream failed%'",
+            "content ILIKE '%The combined audio input is too large%'",
+            "content ILIKE '%This conversation is too large to send in one request%'",
+            "content ILIKE '%The following tools cannot be used with reasoning.effort%'",
+            """content ILIKE '%"thinking.type.disabled" is not supported for this model%'""",
+            "content ILIKE '%Encrypted content could not be decrypted or parsed%'",
+            "content ILIKE '%Upstream encrypted content error%'",
+            "upstream produced no response|upstream failed",
+            "the combined audio input is too large",
+            "this conversation is too large to send in one request",
+            r"the following tools cannot be used with reasoning\.effort",
+            r'"thinking\.type\.disabled" is not supported for this model',
+            "encrypted content could not be decrypted or parsed",
+            "upstream encrypted content error",
+        ]:
+            self.assertIn(pat, sql)
+
+        cutoff = 6000
+        abilities = [
+            {'channel_id': 2, 'group': 'default', 'model': 'gpt-6.3-astra', 'enabled': True, 'weight': 47, 'priority': 10},
+            {'channel_id': 23, 'group': 'default', 'model': 'gpt-6.3-astra', 'enabled': True, 'weight': 45, 'priority': 10},
+            {'channel_id': 26, 'group': 'default', 'model': 'gpt-6.3-astra', 'enabled': True, 'weight': 35, 'priority': 10},
+        ]
+        rows = rb8.dedup([
+            # #2 client combined audio too large (type=2 ct=0 -> client) must NOT fault or count as upstream_empty
+            make_row(2, 'gpt-6.3-astra', ct=100, pt=50, use_time=4.0, rid='ok2', created_at=5800),
+            make_row(2, 'gpt-6.3-astra', ct=0, pt=50, use_time=21.0, rtype=2, rid='c2_audio', created_at=5900, end_reason='handler_stop', stream_error_class='client', chunks=0),
+            # #23 upstream failed after 181s (type=2 ct=0 -> channel) must trigger channel_fault & cap30
+            make_row(23, 'gpt-6.3-astra', ct=100, pt=50, use_time=4.0, rid='ok23', created_at=5800),
+            make_row(23, 'gpt-6.3-astra', ct=0, pt=0, use_time=181.0, rtype=2, rid='u23_a', created_at=5910, end_reason='handler_stop', stream_error_class='channel', chunks=0),
+            make_row(23, 'gpt-6.3-astra', ct=0, pt=0, use_time=181.0, rtype=2, rid='u23_b', created_at=5920, end_reason='handler_stop', stream_error_class='channel', chunks=0),
+            # #26 type=5 upstream produced no response / ended without confirmed result -> channel_fault & cap30
+            make_row(26, 'gpt-6.3-astra', ct=100, pt=50, use_time=4.0, rid='ok26', created_at=5800),
+            make_row(26, 'gpt-6.3-astra', ct=0, pt=0, use_time=5.0, rtype=5, rid='u26_a', created_at=5910, err_class='channel'),
+            make_row(26, 'gpt-6.3-astra', ct=0, pt=0, use_time=6.0, rtype=5, rid='u26_b', created_at=5920, err_class='channel'),
+        ])
+        ms, _ = rb8.metrics_per_ability(rows, cutoff, abilities)
+        m2 = ms[(2, 'default', 'gpt-6.3-astra')]
+        self.assertEqual(m2['classes']['client'], 1)
+        self.assertEqual(m2['faults'], 0)
+        self.assertEqual(m2['upstream_empty'], 0)
+
+        m23 = ms[(23, 'default', 'gpt-6.3-astra')]
+        self.assertEqual(m23['classes']['channel_fault'], 2)
+        self.assertEqual(m23['recent_faults'], 2)
+
+        m26 = ms[(26, 'default', 'gpt-6.3-astra')]
+        self.assertEqual(m26['classes']['channel_fault'], 2)
+        self.assertEqual(m26['recent_faults'], 2)
+
+        policy = make_policy()
+        cur = {w.ability_key(a): a['weight'] for a in abilities}
+        target, review, _ = rb8.independent_per_model(ms, rows, cur, policy, cutoff)
+        self.assertEqual(review['2|default|gpt-6.3-astra']['fault_summary']['faults'], 0)
+        self.assertEqual(review['2|default|gpt-6.3-astra']['fault_summary']['client'], 1)
+        self.assertIn('channel-fault protection cap30 & no-increase', review['23|default|gpt-6.3-astra']['reasons'])
+        self.assertEqual(target[(23, 'default', 'gpt-6.3-astra')], 30)
+        self.assertIn('channel-fault protection cap30 & no-increase', review['26|default|gpt-6.3-astra']['reasons'])
+        self.assertEqual(target[(26, 'default', 'gpt-6.3-astra')], 30)
+
 if __name__ == '__main__':
     unittest.main(verbosity=2)

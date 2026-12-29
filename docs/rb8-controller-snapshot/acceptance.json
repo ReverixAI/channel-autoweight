@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "granularity": "per_channel_model",
-  "accepted_at": "2026-12-29T09:52:12+08:00",
+  "accepted_at": "2026-12-29T11:33:25+08:00",
   "authorized_by": [
     "pt70u",
     "pt125u",
@@ -9,7 +9,7 @@
     "pt135u"
   ],
   "test_rb8": {
-    "passed": 10,
+    "passed": 11,
     "failed": 0
   },
   "test_weight_sql": {
@@ -19,7 +19,7 @@
     "abilities": 110,
     "cases_passed": 10
   },
-  "manifest_sha256": "8389970a83c665d5afb76b70d0e550ee08f7ed246b94cb936332bc533b7d51b5",
+  "manifest_sha256": "ee2ce58b09d9dda9f598f8994c2239c6735216dc33c1a04b00c80b5fb9061557",
   "authorization_file": "/workspace/ops/channel-weight-only/authorization/20261229-0950+0800-live110-fiberstate55432-per-model-ability-keys.json",
   "authorization_sha256": "ff9d4841b3f5bc86e003f20431731545b37c4a2960869b00be965ef5c7ea21b7",
   "gpt_soft_cap_update": {
@@ -133,5 +133,29 @@
     "production_write_by_sync": false,
     "backup": "/workspace/ops/rb8-v2-20261125/pre-sync-live-20261229-0950",
     "note": "Groove ordered the 90-minute auto-weight to start immediately. Controller scope and STATE snapshot synced to live enabled default-group GPT/CC channels. #26 cap20 remains enabled=false so it is not applied; #78 cap0 unchanged. Test fixture channel 117 replaced by 26 because #117 no longer exists."
+  },
+  "daily_review_20261229": {
+    "at": "2026-12-29T11:33:25+08:00",
+    "old_manifest_sha256": "8389970a83c665d5afb76b70d0e550ee08f7ed246b94cb936332bc533b7d51b5",
+    "new_manifest_sha256": "ee2ce58b09d9dda9f598f8994c2239c6735216dc33c1a04b00c80b5fb9061557",
+    "production_write": false,
+    "verify_install": "ok",
+    "preflight": {
+      "run_dir": "/workspace/ops/channel-weight-only/runs/rb8-20261229-113321+0800",
+      "state": "verified",
+      "mode": "check-only",
+      "applied": false,
+      "row_count": 6771,
+      "managed_channels": 13,
+      "managed_abilities": 110,
+      "simulated_ability_changes": 18,
+      "production_write_attempted": false,
+      "uncertain_latch_set": false
+    },
+    "changes": [
+      "type=5 error classification: Request could not be completed / ended without a confirmed result / upstream produced no response / upstream failed -> channel; The combined audio input is too large / This conversation is too large to send in one request / The following tools cannot be used with reasoning.effort / \"thinking.type.disabled\" is not supported for this model / Encrypted content could not be decrypted or parsed / Upstream encrypted content error -> client",
+      "type=2 ct=0 stream_error_class: upstream produced no response / upstream failed -> channel; matching 6 client patterns -> client (reducing 24h stream_error unknown 60->4 and type=5 unknown 16->9)",
+      "test_rb8.py: add test_20261229_upstream_failed_no_response_and_audio_encrypted_client_rules (11/11 passed)"
+    ]
   }
 }
