@@ -234,6 +234,7 @@ class TestPerModelRB8(unittest.TestCase):
         self.assertEqual(m26['recent_faults'], 2)
 
         policy = make_policy()
+        policy['profiles']['GPT'] = sorted(set(policy['profiles']['GPT']) | {26})  # fixture-only channel
         cur = {w.ability_key(a): a['weight'] for a in abilities}
         target, review, _ = rb8.independent_per_model(ms, rows, cur, policy, cutoff)
         fs117 = review['26|default|gpt-6.3-astra']['fault_summary']
@@ -366,6 +367,7 @@ class TestPerModelRB8(unittest.TestCase):
         self.assertEqual(m26['recent_faults'], 2)
 
         policy = make_policy()
+        policy['profiles']['GPT'] = sorted(set(policy['profiles']['GPT']) | {26})  # fixture-only channel
         cur = {w.ability_key(a): a['weight'] for a in abilities}
         target, review, _ = rb8.independent_per_model(ms, rows, cur, policy, cutoff)
         self.assertEqual(review['2|default|gpt-6.3-astra']['fault_summary']['faults'], 0)

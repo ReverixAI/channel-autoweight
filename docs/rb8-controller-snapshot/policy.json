@@ -11,22 +11,21 @@
     "pt119u",
     "pt125u",
     "pt127u",
-    "pt135u"
+    "pt135u",
+    "pt138u"
   ],
   "main_sha": "main-per-model-20261226",
-  "authorization_file": "/workspace/ops/channel-weight-only/authorization/20261230-0008+0800-live104-fiberstate55432-drop108-per-model-ability-keys.json",
-  "expected_channels": 12,
-  "expected_abilities": 104,
+  "authorization_file": "/workspace/ops/channel-weight-only/authorization/20261230-0945+0800-live92-fiberstate55432-drop110-disable26-per-model-ability-keys.json",
+  "expected_channels": 10,
+  "expected_abilities": 92,
   "ids": [
     2,
     23,
-    26,
     67,
     68,
     72,
     73,
     106,
-    110,
     113,
     114,
     116
@@ -35,9 +34,7 @@
     "GPT": [
       2,
       23,
-      26,
       73,
-      110,
       113,
       116
     ],
@@ -162,5 +159,10 @@
     "authorized_by": "Groove 2026-12-30 00:08 CST (reply t135s1199)",
     "authorized_at": "2026-12-30T00:08:00+08:00",
     "note": "Groove 2026-12-30 00:08 CST: keep #108 [BL]-GPT-0.10 disabled, sync the auto-weight scope to the live state and resume weighting immediately. #108 (status 2, all 6 default abilities disabled) removed from controller scope only: 12 channels / 104 abilities. The sync does not write production and does not change channel status. abilities.weight only; GPT/CC regular cap 50; #26 cap20 entry stays enabled=false; #78 cap0 unchanged."
+  },
+  "drop110_disable26_20261230": {
+    "authorized_by": "pt138u",
+    "authorized_at": "2026-12-30T09:44:00+08:00",
+    "note": "Groove 2026-12-30 09:44 CST (pt138u): resume the auto-weight controller and proactively disable channels with this kind of sustained fault. #26 [KRL]-GPT-0.15 was disabled in a separate one-off manual write at 09:45:44 CST (status 2, all 8 default abilities disabled). Deleted #110 [MDKJ]-GPT-0.12 (4 abilities) and disabled #26 removed from controller scope: 10 channels / 92 abilities. The controller itself still writes abilities.weight only and does not change channel status. GPT/CC regular cap 50; #26 cap20 entry stays enabled=false; #78 cap0 unchanged."
   }
 }

@@ -1,12 +1,13 @@
 {
   "schema_version": 2,
   "granularity": "per_channel_model",
-  "accepted_at": "2026-12-30T00:15:00+08:00",
+  "accepted_at": "2026-12-30T09:46:44+08:00",
   "authorized_by": [
     "pt70u",
     "pt125u",
     "pt127u",
-    "pt135u"
+    "pt135u",
+    "pt138u"
   ],
   "test_rb8": {
     "passed": 11,
@@ -15,13 +16,13 @@
   "test_weight_sql": {
     "ok": true,
     "production_access": false,
-    "channels": 12,
-    "abilities": 104,
+    "channels": 10,
+    "abilities": 92,
     "cases_passed": 10
   },
-  "manifest_sha256": "677aeb05af24714fdac7f7fb8d2b1aab59843d12092b620e227eba4aaf88c324",
-  "authorization_file": "/workspace/ops/channel-weight-only/authorization/20261230-0008+0800-live104-fiberstate55432-drop108-per-model-ability-keys.json",
-  "authorization_sha256": "f2e893641e69a6c3cac6ff6db4895f828312b56dea1824dce0194f05812a2de0",
+  "manifest_sha256": "6a596dabacb1894465e32d04719348a5c689bbcd44523b7ded8d2b4de2584d4e",
+  "authorization_file": "/workspace/ops/channel-weight-only/authorization/20261230-0945+0800-live92-fiberstate55432-drop110-disable26-per-model-ability-keys.json",
+  "authorization_sha256": "3430f8994a8f13d4e363b70e0e4b29d933b8760c71772bd55db1ecf41a601fc4",
   "gpt_soft_cap_update": {
     "authorized_by": "pt126u",
     "at": "2026-12-26T23:52:00+08:00",
@@ -214,5 +215,71 @@
       "production_write_attempted": false
     },
     "note": "The 2026-12-29 23:58 round stopped at the prewrite guard because #108 was disabled. Groove chose to keep #108 disabled and sync scope to live. Controller scope and STATE snapshot synced to live enabled default-group GPT/CC excluding #108. Channel status not changed by this bot."
+  },
+  "drop110_disable26_20261230": {
+    "authorized_by": "pt138u",
+    "at": "2026-12-30T09:44:00+08:00",
+    "channels": [
+      {
+        "id": 110,
+        "name": "[MDKJ]-GPT-0.12",
+        "state": "deleted",
+        "abilities_removed": 4
+      },
+      {
+        "id": 26,
+        "name": "[KRL]-GPT-0.15",
+        "status": 2,
+        "abilities_enabled": 0,
+        "abilities_total": 8,
+        "disabled_at": "2026-12-30T09:45:44+08:00",
+        "disable_backup": "/workspace/ops/channel-weight-only/manual-writes/20261230-disable-krl26"
+      }
+    ],
+    "previous_scope": {
+      "channels": 12,
+      "abilities": 104
+    },
+    "scope": {
+      "channels": 10,
+      "abilities": 92
+    },
+    "gpt": {
+      "channels": [
+        2,
+        23,
+        73,
+        113,
+        116
+      ],
+      "abilities": 28
+    },
+    "cc": {
+      "channels": [
+        67,
+        68,
+        72,
+        106,
+        114
+      ],
+      "abilities": 64
+    },
+    "removed_channels": [
+      26,
+      110
+    ],
+    "production_write_by_sync": false,
+    "backup": "/workspace/ops/rb8-v2-20261125/pre-sync-live-20261230-0945",
+    "preflight": {
+      "run_dir": "/workspace/ops/channel-weight-only/runs/rb8-20261230-094631+0800",
+      "state": "verified",
+      "mode": "check-only",
+      "applied": false,
+      "managed_channels": 10,
+      "managed_abilities": 92,
+      "simulated_ability_changes": 6,
+      "production_write_attempted": false
+    },
+    "note": "Rounds from 2026-12-30 01:37 stopped at the prewrite guard because #110 was deleted. Groove (pt138u) ordered the controller resumed and said such sustained-fault channels should be disabled proactively. #26 was disabled by a separate one-off manual write; the sync itself wrote nothing to production. test_rb8.py: two fixtures keep #26 in their in-memory policy only."
   }
 }
