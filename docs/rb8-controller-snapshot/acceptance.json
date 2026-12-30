@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "granularity": "per_channel_model",
-  "accepted_at": "2026-12-30T09:46:44+08:00",
+  "accepted_at": "2026-12-30T11:41:50+08:00",
   "authorized_by": [
     "pt70u",
     "pt125u",
@@ -10,7 +10,7 @@
     "pt138u"
   ],
   "test_rb8": {
-    "passed": 11,
+    "passed": 12,
     "failed": 0
   },
   "test_weight_sql": {
@@ -20,7 +20,7 @@
     "abilities": 92,
     "cases_passed": 10
   },
-  "manifest_sha256": "6a596dabacb1894465e32d04719348a5c689bbcd44523b7ded8d2b4de2584d4e",
+  "manifest_sha256": "31928518095a201b30d78dd6ac64e4d38bdefe100075b0ac0f848deefce9320d",
   "authorization_file": "/workspace/ops/channel-weight-only/authorization/20261230-0945+0800-live92-fiberstate55432-drop110-disable26-per-model-ability-keys.json",
   "authorization_sha256": "3430f8994a8f13d4e363b70e0e4b29d933b8760c71772bd55db1ecf41a601fc4",
   "gpt_soft_cap_update": {
@@ -281,5 +281,29 @@
       "production_write_attempted": false
     },
     "note": "Rounds from 2026-12-30 01:37 stopped at the prewrite guard because #110 was deleted. Groove (pt138u) ordered the controller resumed and said such sustained-fault channels should be disabled proactively. #26 was disabled by a separate one-off manual write; the sync itself wrote nothing to production. test_rb8.py: two fixtures keep #26 in their in-memory policy only."
+  },
+  "daily_review_20261230": {
+    "at": "2026-12-30T11:41:50+08:00",
+    "old_manifest_sha256": "6a596dabacb1894465e32d04719348a5c689bbcd44523b7ded8d2b4de2584d4e",
+    "new_manifest_sha256": "31928518095a201b30d78dd6ac64e4d38bdefe100075b0ac0f848deefce9320d",
+    "production_write": false,
+    "verify_install": "ok",
+    "preflight": {
+      "run_dir": "/workspace/ops/channel-weight-only/runs/rb8-20261230-114147+0800",
+      "state": "verified",
+      "mode": "check-only",
+      "applied": false,
+      "row_count": 5332,
+      "managed_channels": 10,
+      "managed_abilities": 92,
+      "simulated_ability_changes": 8,
+      "production_write_attempted": false,
+      "uncertain_latch_set": false
+    },
+    "changes": [
+      "type=5 error classification: does not support thinking.budget_tokens / rejected this request under its content policy / Encrypted content item_id did not match / The encrypted content ... could not be verified -> client (cutting 24h type=5 unknown 10->1, -90.0%)",
+      "type=2 ct=0 stream_error_class: empty end_error with stream_status.status='error' and end_reason IN ('eof','scanner_error','upstream_progress_timeout') -> channel; thinking.budget_tokens / content policy / encrypted content could not be verified / item_id did not match -> client (cutting 24h stream_error_class unknown 13->2, -84.6%, closing 10 silent 46-104s EOF failures on #26 [KRL]-GPT-0.15 that previously bypassed explicit_empty due to timing_measured=false)",
+      "test_rb8.py: add test_20261230_empty_end_error_eof_and_thinking_budget_content_policy_client_rules (12/12 passed)"
+    ]
   }
 }

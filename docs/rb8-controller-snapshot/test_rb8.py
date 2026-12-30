@@ -377,5 +377,70 @@ class TestPerModelRB8(unittest.TestCase):
         self.assertIn('channel-fault protection cap30 & no-increase', review['26|default|gpt-6.3-astra']['reasons'])
         self.assertEqual(target[(26, 'default', 'gpt-6.3-astra')], 30)
 
+    def test_20261230_empty_end_error_eof_and_thinking_budget_content_policy_client_rules(self):
+        sql = rb8.export_sql()
+        for pat in [
+            "content ILIKE '%does not support thinking.budget_tokens%'",
+            "content ILIKE '%rejected this request under its content policy%'",
+            "content ILIKE '%Encrypted content item_id did not match%'",
+            "(content ILIKE '%The encrypted content%' AND content ILIKE '%could not be verified%')",
+            "coalesce(btrim(oj->'stream_status'->>'end_error'),'') = '' AND coalesce(oj->'stream_status'->>'end_reason','') IN ('eof','scanner_error','upstream_progress_timeout')",
+            r"does not support thinking\.budget_tokens",
+            "rejected this request under its content policy",
+            "the encrypted content.*could not be verified",
+            "encrypted content item_id did not match",
+        ]:
+            self.assertIn(pat, sql)
+
+        cutoff = 6000
+        abilities = [
+            {'channel_id': 67, 'group': 'default', 'model': 'claude-sonnet-5-6', 'enabled': True, 'weight': 46, 'priority': 7},
+            {'channel_id': 73, 'group': 'default', 'model': 'gpt-6.3-astra', 'enabled': True, 'weight': 40, 'priority': 10},
+            {'channel_id': 26, 'group': 'default', 'model': 'gpt-6.3-astra', 'enabled': True, 'weight': 38, 'priority': 10},
+            {'channel_id': 2, 'group': 'default', 'model': 'gpt-6.3-astra', 'enabled': True, 'weight': 48, 'priority': 10},
+        ]
+        rows = rb8.dedup([
+            # #67 client thinking.budget_tokens unsupported (type=5 -> client) must NOT fault
+            make_row(67, 'claude-sonnet-5-6', ct=100, pt=50, use_time=3.0, rid='ok67', created_at=5800),
+            make_row(67, 'claude-sonnet-5-6', ct=0, pt=0, use_time=1.0, rtype=5, rid='c67_bt', created_at=5900, err_class='client'),
+            # #73 client content policy rejection (type=5 -> client) must NOT fault
+            make_row(73, 'gpt-6.3-astra', ct=100, pt=50, use_time=4.0, rid='ok73', created_at=5800),
+            make_row(73, 'gpt-6.3-astra', ct=0, pt=0, use_time=2.0, rtype=5, rid='c73_cp', created_at=5905, err_class='client'),
+            # #26 silent stream EOF error with empty end_error & timing_measured=False (type=2 ct=0 -> channel) must trigger channel_fault & cap30,
+            # while encrypted content item_id mismatch (type=2 ct=0 -> client) must stay client and NOT count as upstream_empty
+            make_row(26, 'gpt-6.3-astra', ct=100, pt=50, use_time=4.0, rid='ok26', created_at=5800),
+            make_row(26, 'gpt-6.3-astra', ct=0, pt=72049, use_time=51.0, rtype=2, rid='u26_eof1', created_at=5910, end_reason='eof', stream_error_class='channel', timing_measured=False, chunks=0),
+            make_row(26, 'gpt-6.3-astra', ct=0, pt=73474, use_time=50.0, rtype=2, rid='u26_eof2', created_at=5920, end_reason='eof', stream_error_class='channel', timing_measured=False, chunks=0),
+            make_row(26, 'gpt-6.3-astra', ct=0, pt=50, use_time=30.0, rtype=2, rid='c26_enc', created_at=5925, end_reason='handler_stop', stream_error_class='client', chunks=0),
+            # #2 healthy peer
+            make_row(2, 'gpt-6.3-astra', ct=100, pt=50, use_time=4.0, rid='ok2', created_at=5800),
+        ])
+        ms, _ = rb8.metrics_per_ability(rows, cutoff, abilities)
+        m67 = ms[(67, 'default', 'claude-sonnet-5-6')]
+        self.assertEqual(m67['classes']['client'], 1)
+        self.assertEqual(m67['faults'], 0)
+        self.assertEqual(m67['upstream_empty'], 0)
+
+        m73 = ms[(73, 'default', 'gpt-6.3-astra')]
+        self.assertEqual(m73['classes']['client'], 1)
+        self.assertEqual(m73['faults'], 0)
+
+        m26 = ms[(26, 'default', 'gpt-6.3-astra')]
+        self.assertEqual(m26['classes']['channel_fault'], 2)
+        self.assertEqual(m26['classes']['client'], 1)
+        self.assertEqual(m26['recent_faults'], 2)
+        self.assertEqual(m26['upstream_empty'], 2)
+
+        policy = make_policy()
+        policy['profiles']['GPT'] = sorted(set(policy['profiles']['GPT']) | {26})  # fixture-only channel
+        cur = {w.ability_key(a): a['weight'] for a in abilities}
+        target, review, _ = rb8.independent_per_model(ms, rows, cur, policy, cutoff)
+        self.assertEqual(review['67|default|claude-sonnet-5-6']['fault_summary']['faults'], 0)
+        self.assertEqual(review['67|default|claude-sonnet-5-6']['fault_summary']['client'], 1)
+        self.assertEqual(review['73|default|gpt-6.3-astra']['fault_summary']['faults'], 0)
+        self.assertEqual(review['73|default|gpt-6.3-astra']['fault_summary']['client'], 1)
+        self.assertIn('channel-fault protection cap30 & no-increase', review['26|default|gpt-6.3-astra']['reasons'])
+        self.assertEqual(target[(26, 'default', 'gpt-6.3-astra')], 30)
+
 if __name__ == '__main__':
     unittest.main(verbosity=2)
