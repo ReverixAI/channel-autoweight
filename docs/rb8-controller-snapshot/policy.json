@@ -12,15 +12,17 @@
     "pt125u",
     "pt127u",
     "pt135u",
-    "pt138u"
+    "pt138u",
+    "pt139u"
   ],
   "main_sha": "main-per-model-20261226",
-  "authorization_file": "/workspace/ops/channel-weight-only/authorization/20261230-0945+0800-live92-fiberstate55432-drop110-disable26-per-model-ability-keys.json",
-  "expected_channels": 10,
-  "expected_abilities": 92,
+  "authorization_file": "/workspace/ops/channel-weight-only/authorization/20261230-1554+0800-live100-fiberstate55432-reenable26-per-model-ability-keys.json",
+  "expected_channels": 11,
+  "expected_abilities": 100,
   "ids": [
     2,
     23,
+    26,
     67,
     68,
     72,
@@ -34,6 +36,7 @@
     "GPT": [
       2,
       23,
+      26,
       73,
       113,
       116
@@ -164,5 +167,13 @@
     "authorized_by": "pt138u",
     "authorized_at": "2026-12-30T09:44:00+08:00",
     "note": "Groove 2026-12-30 09:44 CST (pt138u): resume the auto-weight controller and proactively disable channels with this kind of sustained fault. #26 [KRL]-GPT-0.15 was disabled in a separate one-off manual write at 09:45:44 CST (status 2, all 8 default abilities disabled). Deleted #110 [MDKJ]-GPT-0.12 (4 abilities) and disabled #26 removed from controller scope: 10 channels / 92 abilities. The controller itself still writes abilities.weight only and does not change channel status. GPT/CC regular cap 50; #26 cap20 entry stays enabled=false; #78 cap0 unchanged."
+  },
+  "reenable26_20261230": {
+    "authorized_by": [
+      "pt138u",
+      "pt139u"
+    ],
+    "authorized_at": "2026-12-30T09:45:00+08:00",
+    "note": "2026-12-30 15:53:54 CST: restored #26 [KRL]-GPT-0.15 after more than 6 hours disabled, under saved one-off task 26-krl015-6 (Groove pt138u/pt139u). Only its 8 original default abilities were restored, each with abilities.weight=15; independent readback matched. Re-included only #26 in controller scope: 11 channels / 100 abilities. #108 [BL]-GPT-0.10 remains disabled; deleted #110 [MDKJ]-GPT-0.12 and #112 remain excluded. Existing operator caps unchanged. The controller itself still writes abilities.weight only."
   }
 }
