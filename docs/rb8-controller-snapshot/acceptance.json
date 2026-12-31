@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "granularity": "per_channel_model",
-  "accepted_at": "2026-12-30T15:54:54+08:00",
+  "accepted_at": "2026-12-31T11:38:47+08:00",
   "authorized_by": [
     "pt70u",
     "pt125u",
@@ -11,7 +11,7 @@
     "pt139u"
   ],
   "test_rb8": {
-    "passed": 12,
+    "passed": 13,
     "failed": 0
   },
   "test_weight_sql": {
@@ -21,7 +21,7 @@
     "abilities": 100,
     "cases_passed": 10
   },
-  "manifest_sha256": "4a4a2453635afa3ce4020aa59aa99cac8504b0ea718bd2cbb86da85b58149d72",
+  "manifest_sha256": "e3d9715cc38d9487f67121f3efb46f58cd22d30fba911662ef7e5555a7a51c29",
   "authorization_file": "/workspace/ops/channel-weight-only/authorization/20261230-1554+0800-live100-fiberstate55432-reenable26-per-model-ability-keys.json",
   "authorization_sha256": "75723ac2fbaad2178cac0027d2d15b0b49f1660e24dd504b11ea7ec80491076e",
   "gpt_soft_cap_update": {
@@ -384,5 +384,29 @@
       "production_write_attempted": false
     },
     "production_write_by_sync": false
+  },
+  "daily_review_20261231": {
+    "at": "2026-12-31T11:38:47+08:00",
+    "old_manifest_sha256": "4a4a2453635afa3ce4020aa59aa99cac8504b0ea718bd2cbb86da85b58149d72",
+    "new_manifest_sha256": "e3d9715cc38d9487f67121f3efb46f58cd22d30fba911662ef7e5555a7a51c29",
+    "production_write": false,
+    "verify_install": "ok",
+    "preflight": {
+      "run_dir": "/workspace/ops/channel-weight-only/runs/rb8-20261231-113737+0800",
+      "state": "verified",
+      "mode": "check-only",
+      "applied": false,
+      "row_count": 4911,
+      "managed_channels": 11,
+      "managed_abilities": 100,
+      "simulated_ability_changes": 8,
+      "production_write_attempted": false,
+      "uncertain_latch_set": false
+    },
+    "changes": [
+      "type=5 error classification: model <name> is unavailable -> channel (catching 5 upstream unavailability faults on #26 [KRL]-GPT-0.15 gpt-6.1-terra); Audio input is not supported by this model / input_audio is not supported on this conversion route / `tool_use` ids were found without `tool_result` blocks immediately after / User codex supports text, image, and file input / Invalid response.create payload: / flagged for possible biological risk -> client (cutting 24h type=5 unknown 31->0, -100.0%)",
+      "type=2 ct=0 stream_error_class: mirror all 7 rules into channel/client regexes (maintaining 24h stream_error_class unknown at 0)",
+      "test_rb8.py: add test_20261231_model_unavailable_channel_and_audio_tool_use_codex_bio_client_rules (13/13 passed)"
+    ]
   }
 }

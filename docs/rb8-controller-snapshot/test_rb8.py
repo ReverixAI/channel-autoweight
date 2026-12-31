@@ -442,5 +442,71 @@ class TestPerModelRB8(unittest.TestCase):
         self.assertIn('channel-fault protection cap30 & no-increase', review['26|default|gpt-6.3-astra']['reasons'])
         self.assertEqual(target[(26, 'default', 'gpt-6.3-astra')], 30)
 
+    def test_20261231_model_unavailable_channel_and_audio_tool_use_codex_bio_client_rules(self):
+        sql = rb8.export_sql()
+        for pat in [
+            "content ~* 'model [^[:space:]]+ is unavailable'",
+            "content ILIKE '%Audio input is not supported by this model%'",
+            "content ILIKE '%input_audio is not supported on this conversion route%'",
+            "content ILIKE '%`tool_use` ids were found without `tool_result` blocks immediately after%'",
+            "content ILIKE '%User codex supports text, image, and file input%'",
+            "content ILIKE '%Invalid response.create payload:%'",
+            "content ILIKE '%flagged for possible biological risk%'",
+            r"model [^\s]+ is unavailable",
+            "audio input is not supported by this model",
+            "input_audio is not supported on this conversion route",
+            "`tool_use` ids were found without `tool_result` blocks immediately after",
+            "user codex supports text, image, and file input",
+            r"invalid response\.create payload:",
+            "flagged for possible biological risk",
+        ]:
+            self.assertIn(pat, sql)
+
+        cutoff = 6000
+        abilities = [
+            {'channel_id': 2, 'group': 'default', 'model': 'gpt-6.1-terra', 'enabled': True, 'weight': 48, 'priority': 10},
+            {'channel_id': 26, 'group': 'default', 'model': 'gpt-6.1-terra', 'enabled': True, 'weight': 38, 'priority': 10},
+            {'channel_id': 73, 'group': 'default', 'model': 'gpt-6.3-astra', 'enabled': True, 'weight': 42, 'priority': 10},
+            {'channel_id': 114, 'group': 'default', 'model': 'claude-sonnet-5', 'enabled': True, 'weight': 20, 'priority': 7},
+        ]
+        rows = rb8.dedup([
+            # #2 client unsupported audio input (type=5 -> client) must NOT fault
+            make_row(2, 'gpt-6.1-terra', ct=100, pt=50, use_time=3.0, rid='ok2', created_at=5800),
+            make_row(2, 'gpt-6.1-terra', ct=0, pt=0, use_time=0.5, rtype=5, rid='c2_audio', created_at=5900, err_class='client'),
+            # #26 upstream model unavailable (type=5 -> channel) must trigger channel_fault & cap30
+            make_row(26, 'gpt-6.1-terra', ct=100, pt=50, use_time=3.0, rid='ok26', created_at=5800),
+            make_row(26, 'gpt-6.1-terra', ct=0, pt=0, use_time=0.5, rtype=5, rid='u26_unavail1', created_at=5910, err_class='channel'),
+            make_row(26, 'gpt-6.1-terra', ct=0, pt=0, use_time=0.5, rtype=5, rid='u26_unavail2', created_at=5920, err_class='channel'),
+            # #73 client codex unsupported content & invalid response.create payload (type=5 -> client) must NOT fault
+            make_row(73, 'gpt-6.3-astra', ct=100, pt=50, use_time=4.0, rid='ok73', created_at=5800),
+            make_row(73, 'gpt-6.3-astra', ct=0, pt=0, use_time=4.0, rtype=5, rid='c73_codex', created_at=5905, err_class='client'),
+            make_row(73, 'gpt-6.3-astra', ct=0, pt=0, use_time=1.0, rtype=5, rid='c73_payload', created_at=5906, err_class='client'),
+            # #114 client Anthropic tool_use without tool_result (type=5 -> client) must NOT fault
+            make_row(114, 'claude-sonnet-5', ct=100, pt=50, use_time=3.0, rid='ok114', created_at=5800),
+            make_row(114, 'claude-sonnet-5', ct=0, pt=0, use_time=1.0, rtype=5, rid='c114_tool', created_at=5908, err_class='client'),
+        ])
+        ms, _ = rb8.metrics_per_ability(rows, cutoff, abilities)
+        self.assertEqual(ms[(2, 'default', 'gpt-6.1-terra')]['classes']['client'], 1)
+        self.assertEqual(ms[(2, 'default', 'gpt-6.1-terra')]['faults'], 0)
+        self.assertEqual(ms[(26, 'default', 'gpt-6.1-terra')]['classes']['channel_fault'], 2)
+        self.assertEqual(ms[(26, 'default', 'gpt-6.1-terra')]['recent_faults'], 2)
+        self.assertEqual(ms[(73, 'default', 'gpt-6.3-astra')]['classes']['client'], 2)
+        self.assertEqual(ms[(73, 'default', 'gpt-6.3-astra')]['faults'], 0)
+        self.assertEqual(ms[(114, 'default', 'claude-sonnet-5')]['classes']['client'], 1)
+        self.assertEqual(ms[(114, 'default', 'claude-sonnet-5')]['faults'], 0)
+
+        policy = make_policy()
+        policy['profiles']['GPT'] = sorted(set(policy['profiles']['GPT']) | {26})
+        cur = {w.ability_key(a): a['weight'] for a in abilities}
+        target, review, _ = rb8.independent_per_model(ms, rows, cur, policy, cutoff)
+        self.assertEqual(review['2|default|gpt-6.1-terra']['fault_summary']['faults'], 0)
+        self.assertEqual(review['2|default|gpt-6.1-terra']['fault_summary']['client'], 1)
+        self.assertIn('channel-fault protection cap30 & no-increase', review['26|default|gpt-6.1-terra']['reasons'])
+        self.assertEqual(target[(26, 'default', 'gpt-6.1-terra')], 30)
+        self.assertEqual(review['73|default|gpt-6.3-astra']['fault_summary']['faults'], 0)
+        self.assertEqual(review['73|default|gpt-6.3-astra']['fault_summary']['client'], 2)
+        self.assertEqual(review['114|default|claude-sonnet-5']['fault_summary']['faults'], 0)
+        self.assertEqual(review['114|default|claude-sonnet-5']['fault_summary']['client'], 1)
+
 if __name__ == '__main__':
     unittest.main(verbosity=2)
