@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "granularity": "per_channel_model",
-  "accepted_at": "2026-12-31T18:04:00+08:00",
+  "accepted_at": "2027-01-01T00:08:30+08:00",
   "authorized_by": [
     "pt70u",
     "pt125u",
@@ -21,9 +21,9 @@
     "abilities": 92,
     "cases_passed": 10
   },
-  "manifest_sha256": "0b851502e34476e456f010ffa55e829f3458a805407826cb462a90f70cdc917b",
-  "authorization_file": "/workspace/ops/channel-weight-only/authorization/20261231-1802+0800-live92-fiberstate55432-disable26-per-model-ability-keys.json",
-  "authorization_sha256": "ccc30c01cc1c4bb8c60bd469c24f8dde62e48d193d0f5ee0e6f96c43589b1c06",
+  "manifest_sha256": "7515e97bbb9c552d61b30a40399ef1a7f292a3befbb988a008d9dad011c3ad86",
+  "authorization_file": "/workspace/ops/channel-weight-only/authorization/20270101-0007+0800-live100-fiberstate55432-reenable26-per-model-ability-keys.json",
+  "authorization_sha256": "5a311d74734bbe2ca02e609caa052b4ab99a3f973af6bb6d4976ef1c03aca60f",
   "gpt_soft_cap_update": {
     "authorized_by": "pt126u",
     "at": "2026-12-26T23:52:00+08:00",
@@ -435,5 +435,102 @@
     "preflight_state": "verified",
     "production_write_by_sync": false,
     "note": "Disabled #26 [KRL]-GPT-0.15 for >=6h after 15 confirmed faults during 17:06-17:47 CST + 17:58:45 upstream 403. Synced controller baseline to 10 channels / 92 abilities (GPT 5/28, CC 5/64); #108 and other exclusions unchanged."
+  },
+  "reenable26_20270101": {
+    "authorized_by": [
+      "pt138u",
+      "pt139u"
+    ],
+    "disabled_at": "2026-12-31T18:01:50+08:00",
+    "restored_at": "2027-01-01T00:07:21+08:00",
+    "channel": {
+      "id": 26,
+      "name": "[KRL]-GPT-0.15",
+      "status": 1,
+      "weight": 40,
+      "priority": 10
+    },
+    "restored_abilities": [
+      {
+        "group": "default",
+        "model": "codex-auto-review",
+        "weight": 15
+      },
+      {
+        "group": "default",
+        "model": "gpt-6.1-sol",
+        "weight": 15
+      },
+      {
+        "group": "default",
+        "model": "gpt-6.1-terra",
+        "weight": 15
+      },
+      {
+        "group": "default",
+        "model": "gpt-6.2-astra",
+        "weight": 15
+      },
+      {
+        "group": "default",
+        "model": "gpt-6.2-sol",
+        "weight": 15
+      },
+      {
+        "group": "default",
+        "model": "gpt-6.3-astra",
+        "weight": 15
+      },
+      {
+        "group": "default",
+        "model": "gpt-6-astra",
+        "weight": 15
+      },
+      {
+        "group": "default",
+        "model": "gpt-6-sol",
+        "weight": 15
+      }
+    ],
+    "manual_write_backup": "/workspace/ops/channel-weight-only/manual-writes/20270101-reenable-krl26",
+    "independent_readback_matched": true,
+    "previous_scope": {
+      "channels": 10,
+      "abilities": 92
+    },
+    "scope": {
+      "channels": 11,
+      "abilities": 100,
+      "gpt_channels": 6,
+      "gpt_abilities": 36,
+      "cc_channels": 5,
+      "cc_abilities": 64
+    },
+    "backup": "/workspace/ops/rb8-v2-20261125/pre-sync-live-20270101-0007",
+    "old_manifest_sha256": "0b851502e34476e456f010ffa55e829f3458a805407826cb462a90f70cdc917b",
+    "new_manifest_sha256": "7515e97bbb9c552d61b30a40399ef1a7f292a3befbb988a008d9dad011c3ad86",
+    "production_write_by_sync": false,
+    "test_rb8": {
+      "passed": 13,
+      "failed": 0
+    },
+    "test_weight_sql": {
+      "ok": true,
+      "production_access": false,
+      "channels": 11,
+      "abilities": 100,
+      "cases_passed": 10
+    },
+    "verify_install": "ok",
+    "preflight": {
+      "run_dir": "/workspace/ops/channel-weight-only/runs/rb8-20270101-000832+0800",
+      "state": "verified",
+      "mode": "check-only",
+      "applied": false,
+      "managed_channels": 11,
+      "managed_abilities": 100,
+      "simulated_ability_changes": 9,
+      "production_write_attempted": false
+    }
   }
 }

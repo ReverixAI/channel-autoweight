@@ -16,12 +16,13 @@
     "pt139u"
   ],
   "main_sha": "main-per-model-20261226",
-  "authorization_file": "/workspace/ops/channel-weight-only/authorization/20261231-1802+0800-live92-fiberstate55432-disable26-per-model-ability-keys.json",
-  "expected_channels": 10,
-  "expected_abilities": 92,
+  "authorization_file": "/workspace/ops/channel-weight-only/authorization/20270101-0007+0800-live100-fiberstate55432-reenable26-per-model-ability-keys.json",
+  "expected_channels": 11,
+  "expected_abilities": 100,
   "ids": [
     2,
     23,
+    26,
     67,
     68,
     72,
@@ -35,6 +36,7 @@
     "GPT": [
       2,
       23,
+      26,
       73,
       113,
       116
@@ -131,7 +133,7 @@
     ],
     "min_log_scale": 0.15,
     "gmm_max_iter": 60,
-    "gmm_tol": 0.00001,
+    "gmm_tol": 1e-05,
     "gmm_min_var": 0.04,
     "channel_balanced_fit": true,
     "suppression_k": 5,
@@ -178,5 +180,13 @@
     "authorized_by": "pt138u/pt139u (Groove 2026-12-30 standing authorization)",
     "authorized_at": "2026-12-31T18:01:50+08:00",
     "note": "2026-12-31 18:01:50 CST: disabled #26 [KRL]-GPT-0.15 (channels.status=2, 8 default abilities enabled=false) for >=6h after 15 confirmed faults during 17:06-17:47 CST (gpt-6.2-sol upstream busy 10/244, gpt-6.3-astra zero-output stream error 5/622) plus 17:58:45 upstream 403. Removed #26 from controller scope: 10 channels / 92 abilities (GPT 5/28, CC 5/64). #108 and other exclusions unchanged. Controller still writes abilities.weight only."
+  },
+  "reenable26_20270101": {
+    "authorized_by": [
+      "pt138u",
+      "pt139u"
+    ],
+    "authorized_at": "2026-12-30T09:45:00+08:00",
+    "note": "2027-01-01 00:07:21 CST: restored #26 [KRL]-GPT-0.15 after at least 6 hours disabled since 2026-12-31 18:01:50 CST, under saved one-off task 26-krl015-6-12-31 (Groove pt138u/pt139u). Only its 8 original default abilities were restored, each with abilities.weight=15; independent readback matched. Re-included only #26 in controller scope: 11 channels / 100 abilities. #108 [BL]-GPT-0.10 remains disabled; deleted channels remain excluded. Existing operator caps unchanged. The controller itself still writes abilities.weight only."
   }
 }
