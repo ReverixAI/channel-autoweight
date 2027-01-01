@@ -16,9 +16,9 @@
     "pt139u"
   ],
   "main_sha": "main-per-model-20261226",
-  "authorization_file": "/workspace/ops/channel-weight-only/authorization/20270102-0140+0800-live99-fiberstate55432-disable113-per-model-ability-keys.json",
-  "expected_channels": 10,
-  "expected_abilities": 99,
+  "authorization_file": "/workspace/ops/channel-weight-only/authorization/20270102-0747+0800-live100-fiberstate55432-reenable113-per-model-ability-keys.json",
+  "expected_channels": 11,
+  "expected_abilities": 100,
   "ids": [
     2,
     23,
@@ -28,6 +28,7 @@
     72,
     73,
     106,
+    113,
     114,
     116
   ],
@@ -37,6 +38,7 @@
       23,
       26,
       73,
+      113,
       116
     ],
     "CC": [
@@ -204,5 +206,13 @@
     "authorized_by": "pt138u/pt139u (Groove 2026-12-30 standing authorization)",
     "authorized_at": "2027-01-02T01:39:25+08:00",
     "note": "2027-01-02 01:39:25 CST: disabled #113 [WL]-GPT-0.12-6.1T (channels.status=2, 1 default gpt-6.1-terra ability enabled=false, weight 13 unchanged) for >=6h after recurring upstream HTTP 400 Invalid request faults (60s+ wait each) following 2027-01-01 22:46 restore (round 438 11/81 = 13.58%; 14 total since 00:35 CST, latest 01:36 CST). Remaining default/gpt-6.1-terra suppliers: #2 [SWBS]-GPT-0.16 (w=50), #26 [KRL]-GPT-0.15 (w=11), #73 [HL]-GPT-0.13 (w=30). Removed #113 from controller scope: 10 channels / 99 abilities (GPT 5/35, CC 5/64). Controller still writes abilities.weight only."
+  },
+  "reenable113_20270102": {
+    "authorized_by": [
+      "pt138u",
+      "pt139u"
+    ],
+    "authorized_at": "2026-12-30T09:45:00+08:00",
+    "note": "2027-01-02 07:46:43 CST: restored #113 [WL]-GPT-0.12-6.1T after at least 6 hours disabled since 2027-01-02 01:39:25 CST, under the saved one-off recheck routine. channels.status 2->1; the single default/gpt-6.1-terra ability enabled false->true and abilities.weight initialized to conservative 15 (was 13 while disabled). channels.weight 15 and priority 10 unchanged. No paid upstream probe before restore. Re-included only #113 in controller scope: 11 channels / 100 abilities. #108 [BL]-GPT-0.10 remains disabled. Controller still writes abilities.weight only."
   }
 }

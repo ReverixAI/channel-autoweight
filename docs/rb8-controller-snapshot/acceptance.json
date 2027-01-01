@@ -781,5 +781,63 @@
       "managed_abilities": 99,
       "simulated_ability_changes": 8
     }
+  },
+  "reenable113_20270102": {
+    "authorized_by": [
+      "pt138u",
+      "pt139u"
+    ],
+    "disabled_at": "2027-01-02T01:39:25+08:00",
+    "restored_at": "2027-01-02T07:46:43+08:00",
+    "channel": {
+      "id": 113,
+      "name": "[WL]-GPT-0.12-6.1T"
+    },
+    "restored_abilities": [
+      {
+        "group": "default",
+        "model": "gpt-6.1-terra",
+        "weight": 15,
+        "enabled": true
+      }
+    ],
+    "manual_write_backup": "/workspace/ops/channel-weight-only/manual-writes/20270102-reenable-wl113/",
+    "independent_readback_matched": true,
+    "paid_probe_before_restore": false,
+    "previous_scope": {
+      "channels": 10,
+      "abilities": 99
+    },
+    "scope": {
+      "channels": 11,
+      "abilities": 100
+    },
+    "backup": "/workspace/ops/rb8-v2-20261125/pre-sync-live-20270102-0746",
+    "authorization_file": "/workspace/ops/channel-weight-only/authorization/20270102-0747+0800-live100-fiberstate55432-reenable113-per-model-ability-keys.json",
+    "authorization_sha256": "72eab1dd1e154ec774690fa5bc400573358e0172ce06357ffb74d69365689d39",
+    "old_manifest_sha256": "749338abfbc04fae12200abb277bf67e25cb0253aea37ead6fb12894e9599198",
+    "new_manifest_sha256": "e1cc45685cb274c70f4d366a6108372801ce042385362b9b62bd6885f3417340",
+    "production_write_by_sync": false,
+    "test_rb8": {
+      "passed": 14,
+      "failed": 0
+    },
+    "test_weight_sql": {
+      "ok": true,
+      "production_access": false,
+      "channels": 11,
+      "abilities": 100,
+      "cases_passed": 10
+    },
+    "verify_install": "ok",
+    "preflight": {
+      "run_dir": "/workspace/ops/channel-weight-only/runs/rb8-20270102-074729+0800",
+      "state": "verified",
+      "mode": "check-only",
+      "applied": false,
+      "managed_channels": 11,
+      "managed_abilities": 100,
+      "simulated_ability_changes": 6
+    }
   }
 }
