@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "granularity": "per_channel_model",
-  "accepted_at": "2027-01-01T00:08:30+08:00",
+  "accepted_at": "2027-01-01T11:33:44+08:00",
   "authorized_by": [
     "pt70u",
     "pt125u",
@@ -11,17 +11,17 @@
     "pt139u"
   ],
   "test_rb8": {
-    "passed": 13,
+    "passed": 14,
     "failed": 0
   },
   "test_weight_sql": {
     "ok": true,
     "production_access": false,
-    "channels": 10,
-    "abilities": 92,
+    "channels": 11,
+    "abilities": 100,
     "cases_passed": 10
   },
-  "manifest_sha256": "7515e97bbb9c552d61b30a40399ef1a7f292a3befbb988a008d9dad011c3ad86",
+  "manifest_sha256": "9dea82230a222725c8d420b540a999c71c32ee744e3d06c8c91bd9e9979efe0d",
   "authorization_file": "/workspace/ops/channel-weight-only/authorization/20270101-0007+0800-live100-fiberstate55432-reenable26-per-model-ability-keys.json",
   "authorization_sha256": "5a311d74734bbe2ca02e609caa052b4ab99a3f973af6bb6d4976ef1c03aca60f",
   "gpt_soft_cap_update": {
@@ -532,5 +532,48 @@
       "simulated_ability_changes": 9,
       "production_write_attempted": false
     }
+  },
+  "daily_review_20270101": {
+    "at": "2027-01-01T11:33:44+08:00",
+    "old_manifest_sha256": "7515e97bbb9c552d61b30a40399ef1a7f292a3befbb988a008d9dad011c3ad86",
+    "new_manifest_sha256": "9dea82230a222725c8d420b540a999c71c32ee744e3d06c8c91bd9e9979efe0d",
+    "production_write": false,
+    "verify_install": "ok",
+    "test_rb8": {
+      "passed": 14,
+      "failed": 0
+    },
+    "test_weight_sql": {
+      "ok": true,
+      "production_access": false,
+      "channels": 11,
+      "abilities": 100,
+      "cases_passed": 10
+    },
+    "preflight": {
+      "run_dir": "/workspace/ops/channel-weight-only/runs/rb8-20270101-113253+0800",
+      "state": "verified",
+      "applied": false,
+      "managed_channels": 11,
+      "managed_abilities": 100,
+      "channel_changes": 0,
+      "ability_changes": 7,
+      "only_ability_weight_changed": true
+    },
+    "replay_24h": {
+      "type5_unknown_before": 88,
+      "type5_unknown_after": 0,
+      "type5_channel_delta": 50,
+      "type5_client_delta": 38,
+      "stream_unknown_before": 7,
+      "stream_unknown_after": 0,
+      "stream_channel_delta": 7
+    },
+    "changes": [
+      "type=5 channel: upstream_error / 当前分组不支持非流式请求 / reached their Subscription Sharing usage limit",
+      "type=5 client: The current upstream does not support audio input for this model / previous_response_id is not available for this user",
+      "type=2 ct=0 stream_error_class: mirror all 5 rules (channel + client)",
+      "test_rb8.py: add test_20270101_upstream_error_nonstream_subsharing_channel_and_upstream_audio_prev_resp_client_rules"
+    ]
   }
 }

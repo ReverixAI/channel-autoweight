@@ -508,5 +508,59 @@ class TestPerModelRB8(unittest.TestCase):
         self.assertEqual(review['114|default|claude-sonnet-5']['fault_summary']['faults'], 0)
         self.assertEqual(review['114|default|claude-sonnet-5']['fault_summary']['client'], 1)
 
+    def test_20270101_upstream_error_nonstream_subsharing_channel_and_upstream_audio_prev_resp_client_rules(self):
+        sql = rb8.export_sql()
+        for pat in [
+            "content ILIKE '%upstream_error%'",
+            "content ILIKE '%当前分组不支持非流式请求%'",
+            "content ILIKE '%reached their Subscription Sharing usage limit%'",
+            "content ILIKE '%The current upstream does not support audio input for this model%'",
+            "content ILIKE '%previous_response_id is not available for this user%'",
+            "|upstream_error|",
+            "|当前分组不支持非流式请求|",
+            "|reached their subscription sharing usage limit)",
+            "|the current upstream does not support audio input for this model|",
+            "|previous_response_id is not available for this user)",
+        ]:
+            self.assertIn(pat, sql)
+
+        cutoff = 6000
+        abilities = [
+            {'channel_id': 2, 'group': 'default', 'model': 'gpt-6.3-astra', 'enabled': True, 'weight': 48, 'priority': 10},
+            {'channel_id': 23, 'group': 'default', 'model': 'gpt-6.3-astra', 'enabled': True, 'weight': 38, 'priority': 10},
+            {'channel_id': 23, 'group': 'default', 'model': 'gpt-6.2-sol', 'enabled': True, 'weight': 36, 'priority': 10},
+        ]
+        rows = rb8.dedup([
+            # #2 client unsupported audio input & previous_response_id mismatch (type=5 -> client) must NOT fault
+            make_row(2, 'gpt-6.3-astra', ct=100, pt=50, use_time=3.0, rid='ok2', created_at=5800),
+            make_row(2, 'gpt-6.3-astra', ct=0, pt=0, use_time=0.5, rtype=5, rid='c2_up_audio', created_at=5900, err_class='client'),
+            make_row(2, 'gpt-6.3-astra', ct=0, pt=0, use_time=0.5, rtype=5, rid='c2_prev_resp', created_at=5905, err_class='client'),
+            # #23 gpt-6.3-astra upstream_error (type=5 -> channel) + Subscription Sharing usage limit (type=2 ct=0 -> channel) must trigger cap30
+            make_row(23, 'gpt-6.3-astra', ct=100, pt=50, use_time=3.0, rid='ok23a', created_at=5800),
+            make_row(23, 'gpt-6.3-astra', ct=0, pt=0, use_time=0.5, rtype=5, rid='u23_up_err', created_at=5910, err_class='channel'),
+            make_row(23, 'gpt-6.3-astra', ct=0, pt=50, use_time=2.0, rtype=2, rid='u23_subshare', created_at=5920, stream_error_class='channel', end_reason='eof'),
+            # #23 gpt-6.2-sol 当前分组不支持非流式请求 (type=5 -> channel) must count as channel_fault
+            make_row(23, 'gpt-6.2-sol', ct=100, pt=50, use_time=3.0, rid='ok23s', created_at=5800),
+            make_row(23, 'gpt-6.2-sol', ct=0, pt=0, use_time=0.5, rtype=5, rid='u23_nonstream1', created_at=5915, err_class='channel'),
+            make_row(23, 'gpt-6.2-sol', ct=0, pt=0, use_time=0.5, rtype=5, rid='u23_nonstream2', created_at=5925, err_class='channel'),
+        ])
+        ms, _ = rb8.metrics_per_ability(rows, cutoff, abilities)
+        self.assertEqual(ms[(2, 'default', 'gpt-6.3-astra')]['classes']['client'], 2)
+        self.assertEqual(ms[(2, 'default', 'gpt-6.3-astra')]['faults'], 0)
+        self.assertEqual(ms[(23, 'default', 'gpt-6.3-astra')]['classes']['channel_fault'], 2)
+        self.assertEqual(ms[(23, 'default', 'gpt-6.3-astra')]['recent_faults'], 2)
+        self.assertEqual(ms[(23, 'default', 'gpt-6.2-sol')]['classes']['channel_fault'], 2)
+        self.assertEqual(ms[(23, 'default', 'gpt-6.2-sol')]['recent_faults'], 2)
+
+        policy = make_policy()
+        cur = {w.ability_key(a): a['weight'] for a in abilities}
+        target, review, _ = rb8.independent_per_model(ms, rows, cur, policy, cutoff)
+        self.assertEqual(review['2|default|gpt-6.3-astra']['fault_summary']['faults'], 0)
+        self.assertEqual(review['2|default|gpt-6.3-astra']['fault_summary']['client'], 2)
+        self.assertIn('channel-fault protection cap30 & no-increase', review['23|default|gpt-6.3-astra']['reasons'])
+        self.assertEqual(target[(23, 'default', 'gpt-6.3-astra')], 30)
+        self.assertIn('channel-fault protection cap30 & no-increase', review['23|default|gpt-6.2-sol']['reasons'])
+        self.assertEqual(target[(23, 'default', 'gpt-6.2-sol')], 30)
+
 if __name__ == '__main__':
     unittest.main(verbosity=2)
