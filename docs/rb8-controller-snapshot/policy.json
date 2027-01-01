@@ -16,9 +16,9 @@
     "pt139u"
   ],
   "main_sha": "main-per-model-20261226",
-  "authorization_file": "/workspace/ops/channel-weight-only/authorization/20270101-0007+0800-live100-fiberstate55432-reenable26-per-model-ability-keys.json",
-  "expected_channels": 11,
-  "expected_abilities": 100,
+  "authorization_file": "/workspace/ops/channel-weight-only/authorization/20270101-1642+0800-live99-fiberstate55432-disable113-per-model-ability-keys.json",
+  "expected_channels": 10,
+  "expected_abilities": 99,
   "ids": [
     2,
     23,
@@ -28,7 +28,6 @@
     72,
     73,
     106,
-    113,
     114,
     116
   ],
@@ -38,7 +37,6 @@
       23,
       26,
       73,
-      113,
       116
     ],
     "CC": [
@@ -133,7 +131,7 @@
     ],
     "min_log_scale": 0.15,
     "gmm_max_iter": 60,
-    "gmm_tol": 1e-05,
+    "gmm_tol": 0.00001,
     "gmm_min_var": 0.04,
     "channel_balanced_fit": true,
     "suppression_k": 5,
@@ -188,5 +186,10 @@
     ],
     "authorized_at": "2026-12-30T09:45:00+08:00",
     "note": "2027-01-01 00:07:21 CST: restored #26 [KRL]-GPT-0.15 after at least 6 hours disabled since 2026-12-31 18:01:50 CST, under saved one-off task 26-krl015-6-12-31 (Groove pt138u/pt139u). Only its 8 original default abilities were restored, each with abilities.weight=15; independent readback matched. Re-included only #26 in controller scope: 11 channels / 100 abilities. #108 [BL]-GPT-0.10 remains disabled; deleted channels remain excluded. Existing operator caps unchanged. The controller itself still writes abilities.weight only."
+  },
+  "disable113_20270101": {
+    "authorized_by": "pt138u/pt139u (Groove 2026-12-30 standing authorization)",
+    "authorized_at": "2027-01-01T16:41:16+08:00",
+    "note": "2027-01-01 16:41:16 CST: disabled #113 [WL]-GPT-0.12-6.1T (channels.status=2, 1 default gpt-6.1-terra ability enabled=false) for >=6h after sustained upstream HTTP 400 Invalid request faults (60-87s wait each) since 14:47 CST (round 431 4/37, round 432 19/142; 48 failures vs 0 on #2 and #26; still occurring at 16:40:00 CST). Remaining default/gpt-6.1-terra suppliers: #2 [SWBS]-GPT-0.16 (w=50), #26 [KRL]-GPT-0.15 (w=27), #73 [HL]-GPT-0.13 (w=30). Removed #113 from controller scope: 10 channels / 99 abilities (GPT 5/35, CC 5/64). Controller still writes abilities.weight only."
   }
 }

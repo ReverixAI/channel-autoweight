@@ -575,5 +575,90 @@
       "type=2 ct=0 stream_error_class: mirror all 5 rules (channel + client)",
       "test_rb8.py: add test_20270101_upstream_error_nonstream_subsharing_channel_and_upstream_audio_prev_resp_client_rules"
     ]
+  },
+  "disable113_20270101": {
+    "at": "2027-01-01T16:43:43+08:00",
+    "authorized_by": "pt138u/pt139u (Groove 2026-12-30 standing authorization)",
+    "disabled_at": "2027-01-01T16:41:16+08:00",
+    "readback_at": "2027-01-01T16:41:35+08:00",
+    "channel": {
+      "id": 113,
+      "name": "[WL]-GPT-0.12-6.1T",
+      "status": 2,
+      "weight": 15,
+      "priority": 10,
+      "abilities_enabled": 0,
+      "abilities_total": 1
+    },
+    "remaining_suppliers": [
+      {
+        "group": "default",
+        "model": "gpt-6.1-terra",
+        "channel_id": 2,
+        "name": "[SWBS]-GPT-0.16",
+        "weight": 50,
+        "priority": 10
+      },
+      {
+        "group": "default",
+        "model": "gpt-6.1-terra",
+        "channel_id": 26,
+        "name": "[KRL]-GPT-0.15",
+        "weight": 27,
+        "priority": 10
+      },
+      {
+        "group": "default",
+        "model": "gpt-6.1-terra",
+        "channel_id": 73,
+        "name": "[HL]-GPT-0.13",
+        "weight": 30,
+        "priority": 10
+      }
+    ],
+    "manual_write_backup": "/workspace/ops/channel-weight-only/manual-writes/20270101-disable-wl113",
+    "independent_readback_matched": true,
+    "previous_scope": {
+      "channels": 11,
+      "abilities": 100
+    },
+    "scope": {
+      "channels": 10,
+      "abilities": 99,
+      "gpt_channels": 5,
+      "gpt_abilities": 35,
+      "cc_channels": 5,
+      "cc_abilities": 64
+    },
+    "backup": "/workspace/ops/rb8-v2-20261125/pre-sync-live-20270101-1642",
+    "authorization_file": "/workspace/ops/channel-weight-only/authorization/20270101-1642+0800-live99-fiberstate55432-disable113-per-model-ability-keys.json",
+    "authorization_sha256": "9e73cffef837953b5ba1c3c0389d2debe05631047958042c4c09a28d39ccb813",
+    "old_manifest_sha256": "9dea82230a222725c8d420b540a999c71c32ee744e3d06c8c91bd9e9979efe0d",
+    "new_manifest_sha256": "1305284f43f2c3fe01511d60fad6a1156b6c4d75afe1e711cf09bc20b1da2c86",
+    "rb8_py_sha256": "98d05adca7453ac5d55f8f7faf3d06a16aba97bfd7482fa68c016cfb0f7ee77e",
+    "production_write_by_sync": false,
+    "test_rb8": {
+      "passed": 14,
+      "failed": 0
+    },
+    "test_weight_sql": {
+      "ok": true,
+      "production_access": false,
+      "channels": 10,
+      "abilities": 99,
+      "cases_passed": 10
+    },
+    "verify_install": "ok",
+    "preflight": {
+      "run_dir": "/workspace/ops/channel-weight-only/runs/rb8-20270101-164339+0800",
+      "state": "verified",
+      "mode": "check-only",
+      "applied": false,
+      "managed_channels": 10,
+      "managed_abilities": 99,
+      "simulated_ability_changes": 5,
+      "only_ability_weight_changed": true,
+      "production_write_attempted": false
+    }
   }
 }
