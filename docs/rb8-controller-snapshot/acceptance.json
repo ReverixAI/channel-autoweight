@@ -697,5 +697,89 @@
     "old_manifest_sha256": "1305284f43f2c3fe01511d60fad6a1156b6c4d75afe1e711cf09bc20b1da2c86",
     "new_manifest_sha256": "0c9f29910231e77b5ba4c9338eae1781fe2f7cd049e63d316d6492cb8cc10627",
     "production_write_by_sync": false
+  },
+  "disable113_20270102": {
+    "at": "2027-01-02T01:41:42+08:00",
+    "authorized_by": "pt138u/pt139u (Groove 2026-12-30 standing authorization)",
+    "disabled_at": "2027-01-02T01:39:25+08:00",
+    "readback_at": "2027-01-02T01:39:26+08:00",
+    "channel": {
+      "id": 113,
+      "name": "[WL]-GPT-0.12-6.1T",
+      "status": 2,
+      "weight": 15,
+      "priority": 10,
+      "abilities_enabled": 0,
+      "abilities_total": 1,
+      "ability_weight_unchanged": 13
+    },
+    "remaining_suppliers": [
+      {
+        "group": "default",
+        "model": "gpt-6.1-terra",
+        "channel_id": 2,
+        "name": "[SWBS]-GPT-0.16",
+        "weight": 50,
+        "priority": 10
+      },
+      {
+        "group": "default",
+        "model": "gpt-6.1-terra",
+        "channel_id": 26,
+        "name": "[KRL]-GPT-0.15",
+        "weight": 11,
+        "priority": 10
+      },
+      {
+        "group": "default",
+        "model": "gpt-6.1-terra",
+        "channel_id": 73,
+        "name": "[HL]-GPT-0.13",
+        "weight": 30,
+        "priority": 10
+      }
+    ],
+    "manual_write_backup": "/workspace/ops/channel-weight-only/manual-writes/20270102-disable-wl113",
+    "independent_readback_matched": true,
+    "previous_scope": {
+      "channels": 11,
+      "abilities": 100
+    },
+    "scope": {
+      "channels": 10,
+      "abilities": 99,
+      "gpt_channels": 5,
+      "gpt_abilities": 35,
+      "cc_channels": 5,
+      "cc_abilities": 64
+    },
+    "backup": "/workspace/ops/rb8-v2-20261125/pre-sync-live-20270102-0140",
+    "authorization_file": "/workspace/ops/channel-weight-only/authorization/20270102-0140+0800-live99-fiberstate55432-disable113-per-model-ability-keys.json",
+    "authorization_sha256": "8ba46ce708fdac671147c08b9fd51fc4853b930a2635d3e593756889e967ed6d",
+    "old_manifest_sha256": "0c9f29910231e77b5ba4c9338eae1781fe2f7cd049e63d316d6492cb8cc10627",
+    "new_manifest_sha256": "749338abfbc04fae12200abb277bf67e25cb0253aea37ead6fb12894e9599198",
+    "rb8_py_sha256": "98d05adca7453ac5d55f8f7faf3d06a16aba97bfd7482fa68c016cfb0f7ee77e",
+    "production_write_by_sync": false,
+    "test_rb8": {
+      "passed": 14,
+      "failed": 0
+    },
+    "test_weight_sql": {
+      "ok": true,
+      "production_access": false,
+      "channels": 10,
+      "abilities": 99,
+      "cases_passed": 10
+    },
+    "verify_install": "ok",
+    "preflight": {
+      "run_dir": "/workspace/ops/channel-weight-only/runs/rb8-20270102-014110+0800",
+      "state": "verified",
+      "mode": "check-only",
+      "applied": false,
+      "managed_channels": 10,
+      "managed_abilities": 99,
+      "simulated_ability_changes": 8
+    }
   }
 }
