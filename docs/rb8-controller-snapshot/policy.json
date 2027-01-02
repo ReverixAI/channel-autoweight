@@ -16,9 +16,9 @@
     "pt139u"
   ],
   "main_sha": "main-per-model-20261226",
-  "authorization_file": "/workspace/ops/channel-weight-only/authorization/20270103-0142+0800-live100-fiberstate55432-reenable113-per-model-ability-keys.json",
-  "expected_channels": 11,
-  "expected_abilities": 100,
+  "authorization_file": "/workspace/ops/channel-weight-only/authorization/20270103-0304+0800-live99-fiberstate55432-disable113-per-model-ability-keys.json",
+  "expected_channels": 10,
+  "expected_abilities": 99,
   "ids": [
     2,
     23,
@@ -28,7 +28,6 @@
     72,
     73,
     106,
-    113,
     114,
     116
   ],
@@ -38,7 +37,6 @@
       23,
       26,
       73,
-      113,
       116
     ],
     "CC": [
@@ -237,5 +235,11 @@
     "disabled_at": "2027-01-02T19:37:18+08:00",
     "restored_at": "2027-01-03T01:41:57+08:00",
     "note": "2027-01-03 01:41:57 CST: restored #113 [WL]-GPT-0.12-6.1T after at least 6 hours disabled since 2027-01-02 19:37:18 CST, under the saved one-off recheck routine. channels.status 2->1; the single default/gpt-6.1-terra ability enabled false->true and abilities.weight initialized to conservative 15 (already 15 while disabled). channels.weight 15 and priority 10 unchanged. No paid upstream probe before restore. During the disable window, channel 113 had one type=5 upstream HTTP 400 Invalid request at 19:37:35 CST (17s after disable, within the 2-minute grace) and three type=2 completions with output at 19:38:01, 19:38:17 and 19:38:21 CST; no logs after 19:38:21 CST. Absence of later logs does not prove the upstream recovered. Re-included only #113 in controller scope: 11 channels / 100 abilities, preserving current online weights. #108 [BL]-GPT-0.10 remains disabled. Controller still writes abilities.weight only."
+  },
+  "disable113_20270103_0304": {
+    "authorized_by": "pt138u/pt139u (Groove 2026-12-30 standing authorization)",
+    "authorized_at": "2027-01-03T03:04:12+08:00",
+    "minimum_disabled_until": "2027-01-03T09:04:12+08:00",
+    "note": "2027-01-03 03:04:12 CST: disabled #113 [WL]-GPT-0.12-6.1T for at least 6 hours (earliest recheck 2027-01-03T09:04:12+08:00). Fifth disable for the same fault. After 2027-01-03 01:41:57 CST restore, gpt-6.1-terra again had sustained upstream HTTP 400 Invalid request faults: 20/155 requests, 01:47:36–03:03:21 CST, waits 60–85s. From restore through 03:01:46 CST: 19/147. #2 [SWBS]-GPT-0.16 and #26 [KRL]-GPT-0.15 were normal for gpt-6.1-terra. channels.status 1->2; default/gpt-6.1-terra abilities.enabled true->false; weights and priority unchanged. Remaining suppliers: #2 [SWBS]-GPT-0.16（ability weight 50）、#26 [KRL]-GPT-0.15（ability weight 11）、#73 [HL]-GPT-0.13（ability weight 30）. Removed #113 from controller scope: 10 channels / 99 abilities (GPT 5/35, CC 5/64). #108 [BL]-GPT-0.10 remains disabled. Controller still writes abilities.weight only."
   }
 }

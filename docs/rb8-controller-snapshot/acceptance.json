@@ -1112,5 +1112,79 @@
     "authorization_sha256": "997297762ce4b164ab65f23a2b04f66d85555208d42f22a1d657d2b387c892bc",
     "old_manifest_sha256": "9ca78a8dd1c1d483a7f72dd1d4d3e005292ee3c3fc08552f78cf5fd683e14535",
     "new_manifest_sha256": "29edaf30f36eeca4bc64ca16a9ed6cec8997311ae3cd6bbda1b30b0567abba64"
+  },
+  "disable113_20270103_0304": {
+    "authorized_by": "pt138u/pt139u (Groove 2026-12-30 standing authorization)",
+    "disabled_at": "2027-01-03T03:04:12+08:00",
+    "minimum_disabled_until": "2027-01-03T09:04:12+08:00",
+    "channel": {
+      "id": 113,
+      "name": "[WL]-GPT-0.12-6.1T"
+    },
+    "change": "channels.status 1->2; default/gpt-6.1-terra abilities.enabled true->false; abilities.weight 13 and channels.weight 15 unchanged; priority 10 unchanged",
+    "reason": "Fifth disable for the same fault. After 2027-01-03 01:41:57 CST restore, gpt-6.1-terra again had sustained upstream HTTP 400 Invalid request faults: 20/155 requests, 01:47:36–03:03:21 CST, waits 60–85s. From restore through 03:01:46 CST: 19/147. #2 [SWBS]-GPT-0.16 and #26 [KRL]-GPT-0.15 were normal for gpt-6.1-terra.",
+    "remaining_suppliers": [
+      {
+        "channel_id": 2,
+        "name": "[SWBS]-GPT-0.16",
+        "group": "default",
+        "model": "gpt-6.1-terra",
+        "ability_weight": 50,
+        "priority": 10
+      },
+      {
+        "channel_id": 26,
+        "name": "[KRL]-GPT-0.15",
+        "group": "default",
+        "model": "gpt-6.1-terra",
+        "ability_weight": 11,
+        "priority": 10
+      },
+      {
+        "channel_id": 73,
+        "name": "[HL]-GPT-0.13",
+        "group": "default",
+        "model": "gpt-6.1-terra",
+        "ability_weight": 30,
+        "priority": 10
+      }
+    ],
+    "manual_write_backup": "/workspace/ops/channel-weight-only/manual-writes/20270103-disable-wl113-0304/",
+    "independent_readback_matched": true,
+    "previous_scope": {
+      "channels": 11,
+      "abilities": 100
+    },
+    "scope": {
+      "channels": 10,
+      "abilities": 99
+    },
+    "backup": "/workspace/ops/rb8-v2-20261125/pre-sync-live-20270103-0304",
+    "authorization_file": "/workspace/ops/channel-weight-only/authorization/20270103-0304+0800-live99-fiberstate55432-disable113-per-model-ability-keys.json",
+    "authorization_sha256": "ab68d7c52b0f2d41a993091dc57b7965c14f9f7d4994a52caf9080d4869b505b",
+    "old_manifest_sha256": "29edaf30f36eeca4bc64ca16a9ed6cec8997311ae3cd6bbda1b30b0567abba64",
+    "production_write_by_sync": false,
+    "new_manifest_sha256": "7317f3950e1d5767f7db01567db7f0e1ed3d3f1e90f59716baa2bd45d5ba2bc5",
+    "test_rb8": {
+      "passed": 15,
+      "failed": 0
+    },
+    "test_weight_sql": {
+      "ok": true,
+      "production_access": false,
+      "channels": 10,
+      "abilities": 99,
+      "cases_passed": 10
+    },
+    "verify_install": "ok",
+    "preflight": {
+      "run_dir": "/workspace/ops/channel-weight-only/runs/rb8-20270103-030418+0800",
+      "state": "verified",
+      "mode": "check-only",
+      "applied": false,
+      "managed_channels": 10,
+      "managed_abilities": 99,
+      "simulated_ability_changes": 5
+    }
   }
 }
