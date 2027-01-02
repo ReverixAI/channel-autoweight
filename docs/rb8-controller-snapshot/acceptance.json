@@ -21,9 +21,9 @@
     "abilities": 100,
     "cases_passed": 10
   },
-  "manifest_sha256": "9dea82230a222725c8d420b540a999c71c32ee744e3d06c8c91bd9e9979efe0d",
-  "authorization_file": "/workspace/ops/channel-weight-only/authorization/20270101-0007+0800-live100-fiberstate55432-reenable26-per-model-ability-keys.json",
-  "authorization_sha256": "5a311d74734bbe2ca02e609caa052b4ab99a3f973af6bb6d4976ef1c03aca60f",
+  "manifest_sha256": "29edaf30f36eeca4bc64ca16a9ed6cec8997311ae3cd6bbda1b30b0567abba64",
+  "authorization_file": "/workspace/ops/channel-weight-only/authorization/20270103-0142+0800-live100-fiberstate55432-reenable113-per-model-ability-keys.json",
+  "authorization_sha256": "997297762ce4b164ab65f23a2b04f66d85555208d42f22a1d657d2b387c892bc",
   "gpt_soft_cap_update": {
     "authorized_by": "pt126u",
     "at": "2026-12-26T23:52:00+08:00",
@@ -1071,5 +1071,46 @@
       "managed_abilities": 99,
       "simulated_ability_changes": 10
     }
+  },
+  "reenable113_20270103_0142": {
+    "authorized_by": "saved one-off recheck routine #113 WL-6.1T 停用6小时后复检恢复（01-03凌晨）",
+    "disabled_at": "2027-01-02T19:37:18+08:00",
+    "restored_at": "2027-01-03T01:41:57+08:00",
+    "channel": {
+      "id": 113,
+      "name": "[WL]-GPT-0.12-6.1T"
+    },
+    "restored_abilities": [
+      {
+        "group": "default",
+        "model": "gpt-6.1-terra",
+        "weight": 15,
+        "enabled": true
+      }
+    ],
+    "manual_write_backup": "/workspace/ops/channel-weight-only/manual-writes/20270103-reenable-wl113-0140/",
+    "independent_readback_matched": true,
+    "paid_probe_before_restore": false,
+    "logs_during_disable": {
+      "type5": 1,
+      "type5_at": "2027-01-02 19:37:35",
+      "type2_with_output": 3,
+      "after_2min_faults": 0,
+      "note": "one in-flight type=5 HTTP 400 Invalid request 17s after disable; three type=2 completions with output within 2 minutes; no later logs. Absence of later logs does not prove upstream recovery."
+    },
+    "previous_scope": {
+      "channels": 10,
+      "abilities": 99
+    },
+    "scope": {
+      "channels": 11,
+      "abilities": 100
+    },
+    "backup": "/workspace/ops/rb8-v2-20261125/pre-sync-live-20270103-0140",
+    "authorization_file": "/workspace/ops/channel-weight-only/authorization/20270103-0142+0800-live100-fiberstate55432-reenable113-per-model-ability-keys.json",
+    "production_write_by_sync": false,
+    "authorization_sha256": "997297762ce4b164ab65f23a2b04f66d85555208d42f22a1d657d2b387c892bc",
+    "old_manifest_sha256": "9ca78a8dd1c1d483a7f72dd1d4d3e005292ee3c3fc08552f78cf5fd683e14535",
+    "new_manifest_sha256": "29edaf30f36eeca4bc64ca16a9ed6cec8997311ae3cd6bbda1b30b0567abba64"
   }
 }
