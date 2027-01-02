@@ -16,9 +16,9 @@
     "pt139u"
   ],
   "main_sha": "main-per-model-20261226",
-  "authorization_file": "/workspace/ops/channel-weight-only/authorization/20270102-0747+0800-live100-fiberstate55432-reenable113-per-model-ability-keys.json",
-  "expected_channels": 11,
-  "expected_abilities": 100,
+  "authorization_file": "/workspace/ops/channel-weight-only/authorization/20270102-1202+0800-live99-fiberstate55432-disable113-per-model-ability-keys.json",
+  "expected_channels": 10,
+  "expected_abilities": 99,
   "ids": [
     2,
     23,
@@ -28,7 +28,6 @@
     72,
     73,
     106,
-    113,
     114,
     116
   ],
@@ -38,7 +37,6 @@
       23,
       26,
       73,
-      113,
       116
     ],
     "CC": [
@@ -133,7 +131,7 @@
     ],
     "min_log_scale": 0.15,
     "gmm_max_iter": 60,
-    "gmm_tol": 0.00001,
+    "gmm_tol": 1e-05,
     "gmm_min_var": 0.04,
     "channel_balanced_fit": true,
     "suppression_k": 5,
@@ -214,5 +212,10 @@
     ],
     "authorized_at": "2026-12-30T09:45:00+08:00",
     "note": "2027-01-02 07:46:43 CST: restored #113 [WL]-GPT-0.12-6.1T after at least 6 hours disabled since 2027-01-02 01:39:25 CST, under the saved one-off recheck routine. channels.status 2->1; the single default/gpt-6.1-terra ability enabled false->true and abilities.weight initialized to conservative 15 (was 13 while disabled). channels.weight 15 and priority 10 unchanged. No paid upstream probe before restore. Re-included only #113 in controller scope: 11 channels / 100 abilities. #108 [BL]-GPT-0.10 remains disabled. Controller still writes abilities.weight only."
+  },
+  "disable113_20270102_1202": {
+    "authorized_by": "pt138u/pt139u (Groove 2026-12-30 standing authorization)",
+    "authorized_at": "2027-01-02T12:02:00+08:00",
+    "note": "2027-01-02 12:02:00 CST: disabled #113 [WL]-GPT-0.12-6.1T (channels.status=2, 1 default gpt-6.1-terra ability enabled=false, abilities.weight 15 unchanged) for >=6h after the 07:46 restore, because gpt-6.1-terra again had sustained upstream HTTP 400 Invalid request faults with 60s+ waits. Window 11:00:30-12:00:30 CST: 18/80 confirmed channel faults, recent 10 minutes 10; latest observed 12:00:55 CST use_time=68. Since 07:46 restore, 20 such Invalid request rows, all use_time>=60. Remaining default/gpt-6.1-terra suppliers: #2 [SWBS]-GPT-0.16 (ability weight 46), #26 [KRL]-GPT-0.15 (ability weight 11), #73 [HL]-GPT-0.13 (ability weight 30). Removed #113 from controller scope: 10 channels / 99 abilities (GPT 5/35, CC 5/64). Controller still writes abilities.weight only."
   }
 }
