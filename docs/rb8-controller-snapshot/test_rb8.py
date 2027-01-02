@@ -562,5 +562,48 @@ class TestPerModelRB8(unittest.TestCase):
         self.assertIn('channel-fault protection cap30 & no-increase', review['23|default|gpt-6.2-sol']['reasons'])
         self.assertEqual(target[(23, 'default', 'gpt-6.2-sol')], 30)
 
+    def test_20270102_slow_http400_invalid_request_channel_and_system_prompt_client_rules(self):
+        sql = rb8.export_sql()
+        for pat in [
+            "use_time >= 30 AND content ILIKE '%Invalid request (HTTP 400)%' AND content ILIKE '%No specific invalid field was provided%'",
+            "use_time >= 30 AND content ILIKE '%Invalid request parameters, please check the request body and try again%'",
+            "content ILIKE '%use the top-level ''system'' parameter for the initial system prompt%'",
+            r"invalid request \(http 400\).*no specific invalid field was provided|invalid request parameters, please check the request body and try again",
+            "use the top-level ''system'' parameter for the initial system prompt' THEN 'client'",
+        ]:
+            self.assertIn(pat, sql)
+
+        cutoff = 6000
+        abilities = [
+            {'channel_id': 113, 'group': 'default', 'model': 'gpt-6.1-terra', 'enabled': True, 'weight': 36, 'priority': 10},
+            {'channel_id': 2, 'group': 'default', 'model': 'gpt-6.1-terra', 'enabled': True, 'weight': 48, 'priority': 10},
+            {'channel_id': 67, 'group': 'default', 'model': 'claude-sonnet-5-6', 'enabled': True, 'weight': 42, 'priority': 7},
+        ]
+        rows = rb8.dedup([
+            # #113 slow (>=30s) generic HTTP 400 Invalid request & Invalid request parameters -> channel_fault & cap30
+            make_row(113, 'gpt-6.1-terra', ct=100, pt=50, use_time=4.0, rid='ok113', created_at=5800),
+            make_row(113, 'gpt-6.1-terra', ct=0, pt=0, use_time=68.0, rtype=5, rid='u113_http400_1', created_at=5910, err_class='channel'),
+            make_row(113, 'gpt-6.1-terra', ct=0, pt=0, use_time=74.0, rtype=5, rid='u113_http400_2', created_at=5920, err_class='channel'),
+            # #2 healthy peer
+            make_row(2, 'gpt-6.1-terra', ct=100, pt=50, use_time=3.0, rid='ok2', created_at=5800),
+            # #67 client Anthropic top-level system parameter error (type=5 -> client) must NOT fault
+            make_row(67, 'claude-sonnet-5-6', ct=100, pt=50, use_time=3.0, rid='ok67', created_at=5800),
+            make_row(67, 'claude-sonnet-5-6', ct=0, pt=0, use_time=2.0, rtype=5, rid='c67_sys', created_at=5915, err_class='client'),
+        ])
+        ms, _ = rb8.metrics_per_ability(rows, cutoff, abilities)
+        self.assertEqual(ms[(113, 'default', 'gpt-6.1-terra')]['classes']['channel_fault'], 2)
+        self.assertEqual(ms[(113, 'default', 'gpt-6.1-terra')]['recent_faults'], 2)
+        self.assertEqual(ms[(67, 'default', 'claude-sonnet-5-6')]['classes']['client'], 1)
+        self.assertEqual(ms[(67, 'default', 'claude-sonnet-5-6')]['faults'], 0)
+
+        policy = make_policy()
+        policy['profiles']['GPT'] = sorted(set(policy['profiles']['GPT']) | {113})
+        cur = {w.ability_key(a): a['weight'] for a in abilities}
+        target, review, _ = rb8.independent_per_model(ms, rows, cur, policy, cutoff)
+        self.assertIn('channel-fault protection cap30 & no-increase', review['113|default|gpt-6.1-terra']['reasons'])
+        self.assertEqual(target[(113, 'default', 'gpt-6.1-terra')], 30)
+        self.assertEqual(review['67|default|claude-sonnet-5-6']['fault_summary']['faults'], 0)
+        self.assertEqual(review['67|default|claude-sonnet-5-6']['fault_summary']['client'], 1)
+
 if __name__ == '__main__':
     unittest.main(verbosity=2)

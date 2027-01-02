@@ -839,5 +839,43 @@
       "managed_abilities": 100,
       "simulated_ability_changes": 6
     }
+  },
+  "daily_review_20270102": {
+    "date": "2027-01-02",
+    "updated_at": "2027-01-02T11:35:17+08:00",
+    "backup": "/workspace/ops/rb8-v2-20261125/pre-daily-20270102",
+    "runtime_bundle": "/workspace/ops/rb8-v2-20261125/runtime-bundle-20270102-daily-review",
+    "production_write": false,
+    "old_manifest_sha256": "e1cc45685cb274c70f4d366a6108372801ce042385362b9b62bd6885f3417340",
+    "new_manifest_sha256": "83445623057028a4a154acf9f5984a035d2f18aa915e0719ae9525ebea686785",
+    "rb8_py_sha256": "3fb2ce9d76b6861a0f8c6a5f07819fb4e735a40eb4daf59ffa9fb2083546afb3",
+    "test_rb8_py_sha256": "35470729da7cca5997208171cb9af3ee719c9418038f730dd09e28a39045f315",
+    "test_rb8": {
+      "passed": 15,
+      "failed": 0
+    },
+    "test_weight_sql": {
+      "ok": true,
+      "production_access": false,
+      "channels": 11,
+      "abilities": 100,
+      "cases_passed": 10
+    },
+    "verify_install": "ok",
+    "preflight": {
+      "run_dir": "/workspace/ops/channel-weight-only/runs/rb8-20270102-113517+0800",
+      "state": "verified",
+      "mode": "check-only",
+      "applied": false,
+      "managed_channels": 11,
+      "managed_abilities": 100,
+      "simulated_ability_changes": 8
+    },
+    "changes": [
+      "type=5 channel: add use_time >= 30 guard for generic HTTP 400 Invalid request (No specific invalid field was provided) & Invalid request parameters, closing 64 unknown + 1 misclassified client rows on #113 [WL]-GPT-0.12-6.1T (60-87s upstream hangs)",
+      "type=5 client: add Anthropic top-level 'system' parameter error rule, closing 1 unknown row on #67 [BL]-CC-1.1",
+      "type=2 ct=0 stream_error_class: mirror all 3 rules (2 slow-HTTP-400 channel + 1 system-parameter client)",
+      "test_rb8.py: add test_20270102_slow_http400_invalid_request_channel_and_system_prompt_client_rules (15/15)"
+    ]
   }
 }
